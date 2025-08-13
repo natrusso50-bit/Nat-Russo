@@ -1,0 +1,3365 @@
+﻿<!--BLOCCO A1: Editor L5 completo - HTML + CSS-->
+<style>
+  /* Layout principale */
+  #l5_container {
+    font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+    max-width: 1100px;
+    margin: 18px auto;
+    background: #fafafa;
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    border: 1px solid #e0e0e0;
+  }
+  #l5_header { display:flex; align-items:center; gap:12px; }
+  #l5_header h1 { font-size:18px; margin:0; }
+  #l5_meta { margin-left:auto; font-size:13px; color:#444; }
+
+
+  /* Editor area */
+  #l5_main {
+    display:grid;
+    grid-template-columns: 1fr 420px;
+    gap:14px;
+    margin-top:12px;
+  }
+
+
+  #panel_editor {
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+
+  #editor {
+    width:100%;
+    min-height: 360px;
+    resize: vertical;
+    font-family: "Source Code Pro", monospace;
+    font-size:13px;
+    padding:12px;
+    border-radius:6px;
+    border:1px solid #ccc;
+    background:#fff;
+    box-sizing:border-box;
+  }
+
+
+  #controls { display:flex; gap:8px; flex-wrap:wrap; }
+  .l5_btn {
+    background:#2563eb; color:white; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; font-weight:600;
+  }
+  .l5_btn.alt { background:#10b981; }
+  .l5_btn.warn { background:#f59e0b; }
+  .l5_btn.ghost { background:transparent; border:1px solid #ddd; color:#333; font-weight:600; }
+
+
+  /* Right column: canvas + console + help */
+  #panel_right {
+    display:flex; flex-direction:column; gap:10px;
+  }
+
+
+  #canvas_wrap {
+    border:1px solid #bbb; border-radius:6px; overflow:hidden; background:#fff;
+  }
+  #canvas { display:block; width:100%; height:360px; }
+
+
+  #logConsole {
+    background:#0b1220; color:#dbeafe; height:200px; overflow:auto; padding:10px; font-family: monospace; font-size:13px; border-radius:6px;
+    white-space: pre-wrap;
+  }
+
+
+  #helpPanel {
+    background:#fff; border:1px dashed #cbd5e1; padding:10px; border-radius:6px; font-size:13px;
+  }
+
+
+  /* Top quick input: LN single line */
+  #ln_quick { display:flex; gap:8px; align-items:center; }
+  #ln_input { flex:1; padding:8px; border-radius:6px; border:1px solid #ccc; }
+
+
+  /* Sidebar utilities */
+  #sidebar {
+    margin-top:12px; display:flex; gap:8px; flex-direction:column;
+  }
+
+
+  .section_title { font-weight:700; color:#0f172a; margin-bottom:6px; }
+
+
+  /* small helpers */
+  .kbd { background:#111827; color:#fff; padding:2px 6px; border-radius:4px; font-size:12px; }
+  .tag { display:inline-block; background:#e6f4ff; color:#0369a1; padding:3px 8px; border-radius:999px; font-weight:600; font-size:12px; }
+
+
+  /* Responsive */
+  @media (max-width:1100px){
+    #l5_main { grid-template-columns: 1fr; }
+    #canvas { height:220px; }
+  }
+</style>
+
+
+<div id="l5_container">
+  <div id="l5_header">
+    <h1>Editor L5 — Traduttore Naturale Potenziato</h1>
+    <div id="l5_meta">Versione: <span class="tag">L5-Pro</span> • Lingue: IT/EN</div>
+  </div>
+
+
+  <div id="l5_main">
+    <div id="panel_editor">
+      <div style="align-items: center; display: flex; gap: 8px;">
+        <label><b>Modalità</b></label>
+        <select id="versioneLinguaggio" style="border-radius: 6px; border: 1px solid rgb(204, 204, 204); padding: 6px;">
+          <option value="L5">L5 (codice)</option>
+          <option value="LN">Linguaggio Naturale (IT)</option>
+          <option value="EN">Natural Language (EN)</option>
+        </select>
+        <div style="display: flex; gap: 8px; margin-left: auto;">
+          <button class="l5_btn ghost" id="btn_save" title="Salva nel browser">Salva</button>
+          <button class="l5_btn ghost" id="btn_load" title="Carica da browser">Carica</button>
+          <button class="l5_btn ghost" id="btnExport" title="Esporta progetto in file">Export</button>
+        </div>
+      </div>
+
+
+      <textarea id="editor" placeholder="// Scrivi qui codice L5 o una frase in linguaggio naturale..." spellcheck="false"></textarea>
+
+
+      <div id="controls">
+        <button class="l5_btn" id="btnRun" title="Esegui codice L5">▶ Esegui</button>
+        <button class="l5_btn alt" id="btnRunLN" title="Esegui frase in Linguaggio Naturale">🗣️ Esegui LN</button>
+        <button class="l5_btn warn" id="btnStep" title="Esegui passo passo">🔎 Step</button>
+        <button class="l5_btn ghost" id="btnStop" title="Interrompi esecuzione">⛔ Stop</button>
+        <button class="l5_btn ghost" id="btnClear" title="Pulisci console e canvas">🧹 Pulisci</button>
+        <button class="l5_btn ghost" id="btnExamples" title="Carica esempi">📚 Esempi</button>
+      </div>
+
+
+      <div id="sidebar">
+        <div>
+          <div class="section_title">Quick LN</div>
+          <div id="ln_quick">
+            <input id="ln_input" placeholder="Es: &quot;disegna un cerchio di raggio 40 in posizione 100,100 colore rosso&quot;" />
+            <button class="l5_btn" id="btnRunQuick" title="Esegui frase veloce LN">Esegui</button>
+          </div>
+        </div>
+
+
+        
+
+
+    <div id="panel_right">
+      <div id="canvas_wrap">
+        <canvas aria-label="Canvas per disegni e animazioni" height="360" id="canvas" width="700"></canvas>
+      </div>
+
+
+      <div aria-atomic="false" aria-live="polite" id="logConsole" role="log" tabindex="0"></div>
+
+
+      <div aria-atomic="true" aria-live="polite" id="helpPanel">
+        <div style="align-items: center; display: flex; justify-content: space-between;">
+          
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+<!--BLOCCO A2: Globals, logging levels, persistence, i18n, helper UI-->
+<script>
+  window.L5 = window.L5 || {};
+
+
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const editor = document.getElementById('editor');
+  const logConsole = document.getElementById('logConsole');
+  const versioneSelect = document.getElementById('versioneLinguaggio');
+
+
+  L5.state = {
+    running: false,
+    stepMode: false,
+    breakpoints: new Set(),
+    executionPointer: 0,
+    callStack: [],
+    context: {
+      variabili: {},
+      classi: {},
+      istanze: {},
+      funzioni: {},
+      timers: {},
+    },
+    lang: 'it', // default italiano
+  };
+
+
+  /* Logging con livelli */
+  function logLevel(level, msg) {
+    const time = new Date().toLocaleTimeString();
+    const label = {info:'ℹ', warn:'⚠', error:'✖', debug:'🐞'}[level] || '•';
+    const line = `[${time}] ${label} ${msg}`;
+    logConsole.textContent += line + '\n';
+    logConsole.scrollTop = logConsole.scrollHeight;
+  }
+  function log(msg){ logLevel('info', msg); }
+  function warn(msg){ logLevel('warn', msg); }
+  function error(msg){ logLevel('error', msg); }
+  function debug(msg){ logLevel('debug', msg); }
+
+
+  /* Persistence: Save / Load editor content and state to localStorage */
+  const STORAGE_KEY = 'L5_EDITOR_V2';
+  function saveState() {
+    try {
+      const payload = {
+        editor: editor.value,
+        context: L5.state.context,
+        lang: L5.state.lang,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      log('Salvato stato su localStorage');
+    } catch(e) {
+      error('Errore salvataggio stato: '+e);
+    }
+  }
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) { warn('Nessuno stato salvato trovato'); return false; }
+      const p = JSON.parse(raw);
+      editor.value = p.editor || '';
+      L5.state.context = p.context || L5.state.context;
+      L5.state.lang = p.lang || L5.state.lang;
+      log('Caricato stato da localStorage');
+      return true;
+    } catch(e){ error('Errore caricamento stato: '+e); return false; }
+  }
+
+
+  /* Export / Import */
+  function exportProject() {
+    try {
+      const blob = new Blob([editor.value], {type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'l5_project.l5';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      log('Export completato');
+    } catch(e) {
+      error('Errore export progetto: '+e);
+    }
+  }
+  function importProject(file) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      editor.value = e.target.result;
+      log('Import completato');
+    };
+    reader.readAsText(file);
+  }
+
+
+  /* Internationalization seeds (it/en) + synonyms */
+  const i18n = {
+    it: {
+      mostra: ['mostra','stampa','visualizza'],
+      disegna: ['disegna','disegnare','draw'],
+      pulisci: ['pulisci','pulisce','clear'],
+      suona: ['suona','riproduci','play'],
+    },
+    en: {
+      mostra: ['show','print','display'],
+      disegna: ['draw','create'],
+      pulisci: ['clear','clean'],
+      suona: ['play','sound'],
+    }
+  };
+
+
+  /* Helper: normalize phrase with synonyms replacement (language-aware) */
+  function normalizePhrase(phrase) {
+    let lang = L5.state.lang || 'it';
+    const dict = i18n[lang] || i18n['it'];
+    Object.keys(dict).forEach(key => {
+      dict[key].forEach(syn => {
+        const re = new RegExp('\\b' + syn + '\\b','gi');
+        phrase = phrase.replace(re, key);
+      });
+    });
+    return phrase;
+  }
+
+
+  /* UI Hook */
+  document.getElementById('btn_save').onclick = saveState;
+  document.getElementById('btn_load').onclick = () => { if(!loadState()) warn('Nessun progetto caricato'); };
+  document.getElementById('btnExport').onclick = exportProject;
+
+
+  document.getElementById('btnClear').onclick = () => { 
+    pulisciAll();
+  };
+
+
+  /* Keyboard shortcuts */
+  window.addEventListener('keydown', e=>{
+    if(e.ctrlKey && e.key === 'Enter') { document.getElementById('btnRun').click(); }
+    if(e.ctrlKey && e.key === 's') { e.preventDefault(); saveState(); }
+  });
+
+
+  /* Quick LN input */
+  document.getElementById('btnRunQuick').onclick = () => {
+    const txt = document.getElementById('ln_input').value;
+    if(!txt.trim()) return;
+    executeNatural(txt);
+  };
+
+
+</script>
+
+
+
+
+<!--BLOCCO B: Motore di parsing, traduzione naturale, gestione contesto ed esecuzione-->
+<script>
+(() => {
+  // Contesto e stato di esecuzione
+  const state = L5.state;
+
+
+  /**
+   * Funzione principale per eseguire codice L5 (stringa).
+   * Gestisce esecuzione, step, breakpoints e logging.
+   */
+  async function executeL5(code) {
+    if(state.running) {
+      warn('Esecuzione già in corso');
+      return;
+    }
+    state.running = true;
+    state.executionPointer = 0;
+    state.breakpoints = new Set();
+
+
+    // Estrai breakpoints da codice
+    code.split('\n').forEach((line,i) => {
+      if(line.trim() === '@@breakpoint') state.breakpoints.add(i);
+    });
+
+
+    const lines = code.split('\n');
+    while(state.executionPointer < lines.length) {
+      if(!state.running) break; // Stop esecuzione
+      const line = lines[state.executionPointer].trim();
+      if(state.breakpoints.has(state.executionPointer)) {
+        log(`Breakpoint in riga ${state.executionPointer+1}`);
+        state.running = false; // Ferma esecuzione su breakpoint
+        break;
+      }
+      if(line.length === 0 || line.startsWith('//') || line === '@@breakpoint') {
+        state.executionPointer++;
+        continue;
+      }
+      try {
+        await interpretLine(line);
+      } catch(e) {
+        error(`Errore in riga ${state.executionPointer+1}: ${e.message||e}`);
+        state.running = false;
+        break;
+      }
+      state.executionPointer++;
+      if(state.stepMode) {
+        log(`Step completato riga ${state.executionPointer}`);
+        state.running = false;
+        break;
+      }
+    }
+    if(state.executionPointer >= lines.length) {
+      log('Esecuzione completata');
+      state.running = false;
+      state.stepMode = false;
+      state.executionPointer = 0;
+    }
+  }
+
+
+  /**
+   * Interpreta una singola riga di codice L5
+   * Per ora supporta:
+   * - comandi "mostra"
+   * - assegnazioni "imposta x = valore"
+   * - disegna cerchio
+   * - pulisci canvas
+   * - comandi personalizzati
+   */
+  async function interpretLine(line) {
+    // Sintassi base:
+    // mostra "ciao"
+    // imposta x = 10
+    // disegna cerchio 100 100 20 red
+    // pulisci canvas
+
+
+    // Tokenizza
+    const tokens = line.match(/"[^"]*"|\S+/g) || [];
+
+
+    if(tokens.length === 0) return;
+
+
+    // Comando principale
+    const cmd = tokens[0].toLowerCase();
+
+
+    switch(cmd) {
+      case 'mostra':
+        {
+          // stampa in console: mostra "testo"
+          const msg = line.match(/"(.*)"/);
+          if(msg) log(msg[1]);
+          else log(tokens.slice(1).join(' '));
+        }
+        break;
+
+
+      case 'imposta':
+        {
+          // imposta variabile: imposta x = 10
+          // sintassi: imposta nome = valore
+          const match = line.match(/^imposta\s+(\w+)\s*=\s*(.+)$/i);
+          if(!match) throw new Error('Sintassi assegnazione errata');
+          const nome = match[1];
+          let val = match[2].trim();
+
+
+          // prova a convertire in numero se possibile
+          if(!isNaN(Number(val))) val = Number(val);
+
+
+          state.context.variabili[nome] = val;
+          log(`Variabile "${nome}" impostata a "${val}"`);
+        }
+        break;
+
+
+      case 'disegna':
+        {
+          // disegna cerchio X Y R colore
+          if(tokens[1] === 'cerchio') {
+            if(tokens.length < 6) throw new Error('Sintassi disegna cerchio errata');
+            const x = Number(tokens[2]);
+            const y = Number(tokens[3]);
+            const r = Number(tokens[4]);
+            const colore = tokens[5] || 'blue';
+
+
+            if(isNaN(x)||isNaN(y)||isNaN(r)) throw new Error('Coordinate o raggio non validi');
+            createCircle(x,y,r,{fill:colore});
+            log(`Cerchio disegnato in (${x},${y}) raggio ${r} colore ${colore}`);
+          }
+          else throw new Error('Comando disegna non supportato');
+        }
+        break;
+
+
+      case 'pulisci':
+        {
+          // pulisci canvas
+          if(tokens[1] === 'canvas') {
+            pulisciCanvas();
+            log('Canvas pulito');
+          } else throw new Error('Comando pulisci non riconosciuto');
+        }
+        break;
+
+
+      case 'suona':
+        {
+          // suona audio da url https://...
+          if(tokens[1] === 'audio' && tokens[2] === 'da' && tokens[3] === 'url') {
+            const url = tokens.slice(4).join(' ');
+            playAudio(url);
+            log('Audio suonato da url');
+          } else throw new Error('Sintassi suona errata');
+        }
+        break;
+
+
+      default:
+        throw new Error(`Comando "${cmd}" non riconosciuto`);
+    }
+  }
+
+
+  /**
+   * Funzione esecuzione frase in linguaggio naturale (IT/EN)
+   * Normalizza frase, traduce in L5, poi esegue
+   */
+  async function executeNatural(phrase) {
+    if(state.running) {
+      warn('Esecuzione già in corso');
+      return;
+    }
+    state.running = true;
+
+
+    const normalized = normalizePhrase(phrase);
+    log(`Frase normalizzata: ${normalized}`);
+
+
+    try {
+      // Qui traduci da LN a L5: esempio banale
+      const l5code = translateLNtoL5(normalized);
+      log('Codice L5 tradotto:');
+      log(l5code);
+
+
+      await executeL5(l5code);
+    } catch(e) {
+      error('Errore esecuzione naturale: '+e);
+    }
+    state.running = false;
+  }
+
+
+  /**
+   * Traduci frase naturale (normalizzata) in codice L5
+   * Funzione base estendibile
+   */
+  function translateLNtoL5(phrase) {
+    // Esempi base di traduzione
+    // "disegna un cerchio di raggio 40 in posizione 100,100 colore rosso"
+    // -> "disegna cerchio 100 100 40 red"
+
+
+    let code = '';
+
+
+    // Cerchio
+    const cerchioMatch = phrase.match(/disegna\s+un?\s*cerchio.*raggio\s*(\d+).*posizione\s*(\d+)[ ,]+(\d+).*colore\s*(\w+)/i);
+    if(cerchioMatch) {
+      const r = cerchioMatch[1];
+      const x = cerchioMatch[2];
+      const y = cerchioMatch[3];
+      const c = cerchioMatch[4];
+      code = `disegna cerchio ${x} ${y} ${r} ${c}`;
+      return code;
+    }
+
+
+    // Pulisci canvas
+    if(phrase.match(/pulisci\s+canvas/)) {
+      return 'pulisci canvas';
+    }
+
+
+    // Mostra testo
+    const mostraMatch = phrase.match(/mostra\s+"([^"]+)"/);
+    if(mostraMatch) return `mostra "${mostraMatch[1]}"`;
+
+
+    // fallback: stampa frase
+    return `mostra "${phrase}"`;
+  }
+
+
+  /**
+   * Pulisce canvas e oggetti
+   */
+  function pulisciCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    L5.Scene.clear();
+  }
+
+
+  /**
+   * Funzione semplice per suonare audio da url
+   */
+  function playAudio(url) {
+    try {
+      const audio = new Audio(url);
+      audio.play();
+    } catch(e) {
+      error('Errore audio: '+e);
+    }
+  }
+
+
+  // Esposizione funzioni per UI e altri moduli
+  window.L5.executeL5 = executeL5;
+  window.L5.executeNatural = executeNatural;
+  window.L5.pulisciCanvas = pulisciCanvas;
+
+
+})();
+</script>
+
+
+
+
+<!--BLOCCO C: Motore grafico Canvas - Oggetti, rendering, animazioni-->
+<script>
+(() => {
+  // Riferimenti globali
+  const ctx = canvas.getContext('2d');
+
+
+  // Gestione scena: collezione oggetti da disegnare con layering (z-index)
+  const Scene = {
+    objects: {},
+    zCounter: 1,
+
+
+    add(obj) {
+      // assegna id univoco se non presente
+      if(!obj.id) obj.id = 'obj_' + Math.random().toString(36).slice(2, 9);
+      if(!obj.z) obj.z = this.zCounter++;
+      this.objects[obj.id] = obj;
+      this.render();
+      return obj.id;
+    },
+
+
+    get(id) {
+      return this.objects[id];
+    },
+
+
+    remove(id) {
+      delete this.objects[id];
+      this.render();
+    },
+
+
+    clear() {
+      this.objects = {};
+      this.render();
+    },
+
+
+    render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // Ordina per z index crescente
+      const objs = Object.values(this.objects).sort((a, b) => a.z - b.z);
+      objs.forEach(obj => {
+        if(obj.visible === false) return;
+        try {
+          switch(obj.type) {
+            case 'circle':
+              ctx.beginPath();
+              ctx.arc(obj.x, obj.y, obj.r, 0, 2 * Math.PI);
+              if(obj.fill) {
+                ctx.fillStyle = obj.fill;
+                ctx.fill();
+              }
+              if(obj.stroke) {
+                ctx.lineWidth = obj.strokeWidth || 1;
+                ctx.strokeStyle = obj.stroke;
+                ctx.stroke();
+              }
+              ctx.closePath();
+              break;
+
+
+            case 'rect':
+              if(obj.fill) {
+                ctx.fillStyle = obj.fill;
+                ctx.fillRect(obj.x, obj.y, obj.w, obj.h);
+              }
+              if(obj.stroke) {
+                ctx.lineWidth = obj.strokeWidth || 1;
+                ctx.strokeStyle = obj.stroke;
+                ctx.strokeRect(obj.x, obj.y, obj.w, obj.h);
+              }
+              break;
+
+
+            case 'line':
+              ctx.beginPath();
+              ctx.moveTo(obj.x1, obj.y1);
+              ctx.lineTo(obj.x2, obj.y2);
+              ctx.lineWidth = obj.lineWidth || 2;
+              ctx.strokeStyle = obj.stroke || 'black';
+              ctx.stroke();
+              ctx.closePath();
+              break;
+
+
+            case 'text':
+              ctx.fillStyle = obj.fill || 'black';
+              ctx.font = obj.font || '16px Arial';
+              ctx.fillText(obj.text, obj.x, obj.y);
+              break;
+
+
+            default:
+              if(typeof obj.render === 'function') {
+                obj.render(ctx);
+              } else {
+                console.warn('Oggetto con tipo sconosciuto o senza render:', obj);
+              }
+          }
+        } catch(e) {
+          debug('Errore render oggetto: ' + e);
+        }
+      });
+    }
+  };
+
+
+  // Funzioni factory per creare oggetti comuni
+  function createCircle(x, y, r, opts = {}) {
+    return Scene.add(Object.assign({type: 'circle', x, y, r, fill: 'blue', visible: true}, opts));
+  }
+
+
+  function createRect(x, y, w, h, opts = {}) {
+    return Scene.add(Object.assign({type: 'rect', x, y, w, h, fill: 'green', visible: true}, opts));
+  }
+
+
+  function createLine(x1, y1, x2, y2, opts = {}) {
+    return Scene.add(Object.assign({type: 'line', x1, y1, x2, y2, stroke: 'black', lineWidth: 2, visible: true}, opts));
+  }
+
+
+  function createText(text, x, y, opts = {}) {
+    return Scene.add(Object.assign({type: 'text', text, x, y, fill: 'black', font: '16px Arial', visible: true}, opts));
+  }
+
+
+  // Animazione semplice con timeline e easing
+  const Anim = {
+    tasks: [],
+    rafId: null,
+
+
+    add(task) {
+      this.tasks.push(task);
+      if(!this.rafId) this.run();
+      return task.id;
+    },
+
+
+    remove(id) {
+      this.tasks = this.tasks.filter(t => t.id !== id);
+      if(this.tasks.length === 0 && this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+    },
+
+
+    run() {
+      this.rafId = requestAnimationFrame(ts => this.tick(ts));
+    },
+
+
+    tick(timestamp) {
+      const now = performance.now();
+      for(const task of this.tasks.slice()) {
+        if(!task.start) task.start = now;
+        const elapsed = now - task.start;
+        const progress = Math.min(1, elapsed / (task.duration || 1000));
+        const ease = task.easing ? task.easing(progress) : progress;
+
+
+        try {
+          task.step(ease);
+        } catch(e) {
+          debug('Errore animazione step: ' + e);
+        }
+
+
+        if(progress >= 1) {
+          try {
+            if(task.complete) task.complete();
+          } catch(e) {
+            debug('Errore animazione complete: ' + e);
+          }
+          this.remove(task.id);
+        }
+      }
+      if(this.tasks.length > 0) this.run();
+      else this.rafId = null;
+    }
+  };
+
+
+  // Tween semplice per proprietà numeriche di oggetti Scene
+  function animateProperty(objId, prop, from, to, duration = 600, easing) {
+    const id = 'anim_' + Math.random().toString(36).slice(2, 9);
+    const task = {
+      id,
+      duration,
+      step: (progress) => {
+        const val = from + (to - from) * progress;
+        const obj = Scene.get(objId);
+        if(obj) {
+          obj[prop] = val;
+          Scene.render();
+        }
+      },
+      complete: () => {
+        debug('Animazione completata: ' + id);
+      },
+      easing
+    };
+    Anim.add(task);
+    return id;
+  }
+
+
+  // Funzione easing cubic out
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+
+  // Esportiamo a livello globale
+  window.L5.Scene = Scene;
+  window.L5.createCircle = createCircle;
+  window.L5.createRect = createRect;
+  window.L5.createLine = createLine;
+  window.L5.createText = createText;
+  window.L5.Anim = Anim;
+  window.L5.animateProperty = animateProperty;
+  window.L5.easeOutCubic = easeOutCubic;
+
+
+})();
+</script>
+
+
+<!--BLOCCO D: Gestione UI, eventi, esecuzione codice e logging-->
+<script>
+(() => {
+  const editor = document.getElementById('editor');
+  const btnRun = document.getElementById('btnRun');
+  const btnRunLN = document.getElementById('btnRunLN');
+  const btnStep = document.getElementById('btnStep');
+  const btnStop = document.getElementById('btnStop');
+  const btnClear = document.getElementById('btnClear');
+  const btnExamples = document.getElementById('btnExamples');
+  const btnExport = document.getElementById('btnExport');
+  const lnInput = document.getElementById('ln_input');
+  const btnRunQuick = document.getElementById('btnRunQuick');
+  const versioneSelect = document.getElementById('versioneLinguaggio');
+  const logConsole = document.getElementById('logConsole');
+
+
+  // Stato editor e controllo esecuzione
+  let executionTimeout = null;
+  let isRunning = false;
+
+
+  // Funzione log con livelli colorati nel console DOM
+  function logLevel(level, msg) {
+    const time = new Date().toLocaleTimeString();
+    const labelMap = {info: 'ℹ', warn: '⚠', error: '✖', debug: '🐞'};
+    const label = labelMap[level] || '•';
+    const line = `[${time}] ${label} ${msg}`;
+    const p = document.createElement('div');
+    p.textContent = line;
+    switch(level) {
+      case 'warn': p.style.color = '#d97706'; break; // amber-600
+      case 'error': p.style.color = '#dc2626'; break; // red-600
+      case 'debug': p.style.color = '#2563eb'; break; // blue-600
+      default: p.style.color = '#334155'; // slate-700
+    }
+    logConsole.appendChild(p);
+    logConsole.scrollTop = logConsole.scrollHeight;
+  }
+  const log = (msg) => logLevel('info', msg);
+  const warn = (msg) => logLevel('warn', msg);
+  const error = (msg) => logLevel('error', msg);
+  const debug = (msg) => logLevel('debug', msg);
+
+
+  // Funzione per pulire console e canvas
+  function pulisciAll() {
+    L5.Scene.clear();
+    logConsole.textContent = '';
+    L5.state.context = {variabili:{}, classi:{}, istanze:{}, funzioni:{}, timers:{}};
+    L5.state.breakpoints = new Set();
+    log('Ambiente resettato');
+  }
+
+
+  // Funzione per eseguire codice L5 puro
+  function eseguiCodiceL5(codice) {
+    if(isRunning) {
+      warn('Esecuzione già in corso');
+      return;
+    }
+    pulisciAll();
+    isRunning = true;
+    log('Esecuzione codice L5 iniziata');
+
+
+    // Simulazione esecuzione riga per riga (semplice)
+    const righe = codice.split('\n').map(l => l.trim()).filter(l => l.length>0 && !l.startsWith('//'));
+    let i = 0;
+
+
+    function eseguiRiga() {
+      if(i >= righe.length) {
+        log('Esecuzione terminata');
+        isRunning = false;
+        return;
+      }
+      const riga = righe[i];
+      // Gestione breakpoint
+      if(L5.state.breakpoints.has(i+1)) {
+        log(`Breakpoint raggiunto a riga ${i+1}`);
+        isRunning = false;
+        return;
+      }
+
+
+      try {
+        // Esempio semplificato: supporta solo disegna cerchio e mostra
+        if(riga.startsWith('mostra ')) {
+          const messaggio = riga.slice(6).trim().replace(/^"(.*)"$/, '$1');
+          log('Output: ' + messaggio);
+        } else if(riga.startsWith('disegna cerchio ')) {
+          // d es. "disegna cerchio 100 100 50 red"
+          const parti = riga.split(' ');
+          if(parti.length >= 6) {
+            const x = parseFloat(parti[2]);
+            const y = parseFloat(parti[3]);
+            const r = parseFloat(parti[4]);
+            const colore = parti[5];
+            L5.createCircle(x, y, r, {fill: colore});
+            log(`Cerchio disegnato a (${x},${y}) raggio ${r} colore ${colore}`);
+          }
+        } else if(riga.startsWith('pulisci canvas')) {
+          L5.Scene.clear();
+          log('Canvas pulito');
+        } else {
+          warn('Comando non riconosciuto: ' + riga);
+        }
+      } catch(e) {
+        error('Errore esecuzione riga ' + (i+1) + ': ' + e);
+      }
+
+
+      i++;
+      executionTimeout = setTimeout(eseguiRiga, 300);
+    }
+    eseguiRiga();
+  }
+
+
+  // Funzione per eseguire codice da LN tradotto a L5
+  function eseguiDaLN(frase) {
+    const codiceL5 = window.traduciFrasePotente(frase);
+    log(`Traduzione LN: ${codiceL5}`);
+    eseguiCodiceL5(codiceL5);
+  }
+
+
+  // Eventi pulsanti
+  btnRun.onclick = () => {
+    eseguiCodiceL5(editor.value);
+  };
+
+
+  btnRunLN.onclick = () => {
+    eseguiDaLN(editor.value);
+  };
+
+
+  btnStep.onclick = () => {
+    warn('Modalità step non ancora implementata');
+  };
+
+
+  btnStop.onclick = () => {
+    if(executionTimeout) clearTimeout(executionTimeout);
+    isRunning = false;
+    log('Esecuzione interrotta dall\'utente');
+  };
+
+
+  btnClear.onclick = () => {
+    if(confirm('Vuoi davvero cancellare tutto?')) {
+      pulisciAll();
+      editor.value = '';
+    }
+  };
+
+
+  btnExamples.onclick = () => {
+    editor.value = [
+      '// Esempio: disegna cerchio e mostra testo',
+      'disegna cerchio 200 180 60 blue',
+      'mostra "Cerchio blu disegnato!"',
+      '',
+      '// Puoi scrivere comandi L5 o frasi in linguaggio naturale',
+      '// Prova: disegna un cerchio di colore rosso',
+    ].join('\n');
+    log('Esempio caricato');
+  };
+
+
+  btnExport.onclick = () => {
+    const blob = new Blob([editor.value], {type: 'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'progetto.l5';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    log('Progetto esportato');
+  };
+
+
+  btnRunQuick.onclick = () => {
+    const frase = lnInput.value.trim();
+    if(frase) eseguiDaLN(frase);
+  };
+
+
+  // Selezione lingua/modo: IT/EN/L5
+  versioneSelect.onchange = () => {
+    const val = versioneSelect.value;
+    if(val === 'EN') {
+      L5.state.lang = 'en';
+      log('Lingua impostata su Inglese');
+    } else if(val === 'LN') {
+      L5.state.lang = 'it';
+      log('Modalità Linguaggio Naturale (IT)');
+    } else {
+      L5.state.lang = 'it';
+      log('Modalità Codice L5');
+    }
+  };
+
+
+  // Supporto salvataggio/caricamento da localStorage
+  const STORAGE_KEY = 'L5_EDITOR_V2_STATE';
+
+
+  function saveState() {
+    const payload = {
+      editor: editor.value,
+      lang: L5.state.lang,
+      context: L5.state.context,
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    log('Stato salvato localmente');
+  }
+
+
+  function loadState() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) {
+      warn('Nessun stato salvato trovato');
+      return false;
+    }
+    try {
+      const p = JSON.parse(raw);
+      editor.value = p.editor || '';
+      L5.state.lang = p.lang || 'it';
+      L5.state.context = p.context || L5.state.context;
+      log('Stato caricato da locale');
+      return true;
+    } catch(e) {
+      error('Errore caricamento stato: ' + e);
+      return false;
+    }
+  }
+
+
+  document.getElementById('btn_save').onclick = saveState;
+  document.getElementById('btn_load').onclick = () => { if(!loadState()) warn('Nessun progetto caricato'); };
+
+
+  // Shortcuts: Ctrl+Enter per eseguire codice
+  window.addEventListener('keydown', e => {
+    if(e.ctrlKey && e.key.toLowerCase() === 'enter') {
+      e.preventDefault();
+      btnRun.click();
+    }
+    if(e.ctrlKey && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      saveState();
+    }
+  });
+
+
+  // Auto caricamento all'apertura se presente stato salvato
+  window.addEventListener('load', () => {
+    loadState();
+  });
+
+
+  // Esportiamo funzioni globali per debug e uso esterno
+  window.L5.log = log;
+  window.L5.warn = warn;
+  window.L5.error = error;
+  window.L5.debug = debug;
+  window.L5.eseguiCodiceL5 = eseguiCodiceL5;
+  window.L5.eseguiDaLN = eseguiDaLN;
+  window.L5.pulisciAll = pulisciAll;
+})();
+</script>
+
+
+
+
+
+
+</div></div></div>
+
+
+<script>
+(() =&gt; {
+  const editor = document.getElementById('editor');
+  const btnRun = document.getElementById('btnRun');
+  const btnRunLN = document.getElementById('btnRunLN');
+  const btnStep = document.getElementById('btnStep');
+  const btnStop = document.getElementById('btnStop');
+  const btnClear = document.getElementById('btnClear');
+  const btnExamples = document.getElementById('btnExamples');
+  const btnExport = document.getElementById('btnExport');
+  const lnInput = document.getElementById('ln_input');
+  const btnRunQuick = document.getElementById('btnRunQuick');
+  const versioneSelect = document.getElementById('versioneLinguaggio');
+  const logConsole = document.getElementById('logConsole');
+
+
+  // Stato editor e controllo esecuzione
+  let executionTimeout = null;
+  let isRunning = false;
+
+
+  // Funzione log con livelli colorati nel console DOM
+  function logLevel(level, msg) {
+    const time = new Date().toLocaleTimeString();
+    const labelMap = {info: 'ℹ', warn: '⚠', error: '✖', debug: '🐞'};
+    const label = labelMap[level] || '•';
+    const line = `[${time}] ${label} ${msg}`;
+    const p = document.createElement('div');
+    p.textContent = line;
+    switch(level) {
+      case 'warn': p.style.color = '#d97706'; break; // amber-600
+      case 'error': p.style.color = '#dc2626'; break; // red-600
+      case 'debug': p.style.color = '#2563eb'; break; // blue-600
+      default: p.style.color = '#334155'; // slate-700
+    }
+    logConsole.appendChild(p);
+    logConsole.scrollTop = logConsole.scrollHeight;
+  }
+  const log = (msg) =&gt; logLevel('info', msg);
+  const warn = (msg) =&gt; logLevel('warn', msg);
+  const error = (msg) =&gt; logLevel('error', msg);
+  const debug = (msg) =&gt; logLevel('debug', msg);
+
+
+  // Funzione per pulire console e canvas
+  function pulisciAll() {
+    L5.Scene.clear();
+    logConsole.textContent = '';
+    L5.state.context = {variabili:{}, classi:{}, istanze:{}, funzioni:{}, timers:{}};
+    L5.state.breakpoints = new Set();
+    log('Ambiente resettato');
+  }
+
+
+  // Funzione per eseguire codice L5 puro
+  function eseguiCodiceL5(codice) {
+    if(isRunning) {
+      warn('Esecuzione già in corso');
+      return;
+    }
+    pulisciAll();
+    isRunning = true;
+    log('Esecuzione codice L5 iniziata');
+
+
+    // Simulazione esecuzione riga per riga (semplice)
+    const righe = codice.split('\n').map(l =&gt; l.trim()).filter(l =&gt; l.length&gt;0 &amp;&amp; !l.startsWith('//'));
+    let i = 0;
+
+
+    function eseguiRiga() {
+      if(i &gt;= righe.length) {
+        log('Esecuzione terminata');
+        isRunning = false;
+        return;
+      }
+      const riga = righe[i];
+      // Gestione breakpoint
+      if(L5.state.breakpoints.has(i+1)) {
+        log(`Breakpoint raggiunto a riga ${i+1}`);
+        isRunning = false;
+        return;
+      }
+
+
+      try {
+        // Esempio semplificato: supporta solo disegna cerchio e mostra
+        if(riga.startsWith('mostra ')) {
+          const messaggio = riga.slice(6).trim().replace(/^"(.*)"$/, '$1');
+          log('Output: ' + messaggio);
+        } else if(riga.startsWith('disegna cerchio ')) {
+          // es. "disegna cerchio 100 100 50 red"
+          const parti = riga.split(' ');
+          if(parti.length &gt;= 6) {
+            const x = parseFloat(parti[2]);
+            const y = parseFloat(parti[3]);
+            const r = parseFloat(parti[4]);
+            const colore = parti[5];
+            L5.createCircle(x, y, r, {fill: colore});
+            log(`Cerchio disegnato a (${x},${y}) raggio ${r} colore ${colore}`);
+          }
+        } else if(riga.startsWith('pulisci canvas')) {
+          L5.Scene.clear();
+          log('Canvas pulito');
+        } else {
+          warn('Comando non riconosciuto: ' + riga);
+        }
+      } catch(e) {
+        error('Errore esecuzione riga ' + (i+1) + ': ' + e);
+      }
+
+
+      i++;
+      executionTimeout = setTimeout(eseguiRiga, 300);
+    }
+    eseguiRiga();
+  }
+
+
+  // Funzione per eseguire codice da LN tradotto a L5
+  function eseguiDaLN(frase) {
+    const codiceL5 = window.traduciFrasePotente(frase);
+    log(`Traduzione LN: ${codiceL5}`);
+    eseguiCodiceL5(codiceL5);
+  }
+
+
+  // Eventi pulsanti
+  btnRun.onclick = () =&gt; {
+    eseguiCodiceL5(editor.value);
+  };
+
+
+  btnRunLN.onclick = () =&gt; {
+    eseguiDaLN(editor.value);
+  };
+
+
+  btnStep.onclick = () =&gt; {
+    warn('Modalità step non ancora implementata');
+  };
+
+
+  btnStop.onclick = () =&gt; {
+    if(executionTimeout) clearTimeout(executionTimeout);
+    isRunning = false;
+    log('Esecuzione interrotta dall\'utente');
+  };
+
+
+  btnClear.onclick = () =&gt; {
+    if(confirm('Vuoi davvero cancellare tutto?')) {
+      pulisciAll();
+      editor.value = '';
+    }
+  };
+
+
+  btnExamples.onclick = () =&gt; {
+    editor.value = [
+      '// Esempio: disegna cerchio e mostra testo',
+      'disegna cerchio 200 180 60 blue',
+      'mostra "Cerchio blu disegnato!"',
+      '',
+      '// Puoi scrivere comandi L5 o frasi in linguaggio naturale',
+      '// Prova: disegna un cerchio di colore rosso',
+    ].join('\n');
+    log('Esempio caricato');
+  };
+
+
+  btnExport.onclick = () =&gt; {
+    const blob = new Blob([editor.value], {type: 'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'progetto.l5';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    log('Progetto esportato');
+  };
+
+
+  btnRunQuick.onclick = () =&gt; {
+    const frase = lnInput.value.trim();
+    if(frase) eseguiDaLN(frase);
+  };
+
+
+  // Selezione lingua/modo: IT/EN/L5
+  versioneSelect.onchange = () =&gt; {
+    const val = versioneSelect.value;
+    if(val === 'EN') {
+      L5.state.lang = 'en';
+      log('Lingua impostata su Inglese');
+    } else if(val === 'LN') {
+      L5.state.lang = 'it';
+      log('Modalità Linguaggio Naturale (IT)');
+    } else {
+      L5.state.lang = 'it';
+      log('Modalità Codice L5');
+    }
+  };
+
+
+  // Supporto salvataggio/caricamento da localStorage
+  const STORAGE_KEY = 'L5_EDITOR_V2_STATE';
+
+
+  function saveState() {
+    const payload = {
+      editor: editor.value,
+      lang: L5.state.lang,
+      context: L5.state.context,
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    log('Stato salvato localmente');
+  }
+
+
+  function loadState() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) {
+      warn('Nessun stato salvato trovato');
+      return false;
+    }
+    try {
+      const p = JSON.parse(raw);
+      editor.value = p.editor || '';
+      L5.state.lang = p.lang || 'it';
+      L5.state.context = p.context || L5.state.context;
+      log('Stato caricato da locale');
+      return true;
+    } catch(e) {
+      error('Errore caricamento stato: ' + e);
+      return false;
+    }
+  }
+
+
+  document.getElementById('btn_save').onclick = saveState;
+  document.getElementById('btn_load').onclick = () =&gt; { if(!loadState()) warn('Nessun progetto caricato'); };
+
+
+  // Shortcuts: Ctrl+Enter per eseguire codice
+  window.addEventListener('keydown', e =&gt; {
+    if(e.ctrlKey &amp;&amp; e.key.toLowerCase() === 'enter') {
+      e.preventDefault();
+      btnRun.click();
+    }
+    if(e.ctrlKey &amp;&amp; e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      saveState();
+    }
+  });
+
+
+  // Auto caricamento all'apertura se presente stato salvato
+  window.addEventListener('load', () =&gt; {
+    loadState();
+  });
+
+
+  // Esportiamo funzioni globali per debug e uso esterno
+  window.L5.log = log;
+  window.L5.warn = warn;
+  window.L5.error = error;
+  window.L5.debug = debug;
+  window.L5.eseguiCodiceL5 = eseguiCodiceL5;
+  window.L5.eseguiDaLN = eseguiDaLN;
+  window.L5.pulisciAll = pulisciAll;
+})();
+</script>
+
+
+
+
+<script>
+(() =&gt; {
+  // Funzione base per eseguire codice L5 riga per riga
+  function eseguiCodice(codice) {
+    const righe = codice.split('\n').map(r =&gt; r.trim()).filter(r =&gt; r.length &gt; 0);
+    L5.state.executionPointer = 0;
+    L5.state.running = true;
+
+
+    function eseguiProssimaRiga() {
+      if (!L5.state.running || L5.state.executionPointer &gt;= righe.length) {
+        L5.state.running = false;
+        log('Esecuzione terminata.');
+        return;
+      }
+
+
+      const riga = righe[L5.state.executionPointer];
+
+
+      if (riga.includes('@@breakpoint')) {
+        log(`Breakpoint raggiunto a riga ${L5.state.executionPointer + 1}`);
+        L5.state.running = false;
+        return;
+      }
+
+
+      try {
+        eseguiRigaL5(riga);
+      } catch (e) {
+        error(`Errore a riga ${L5.state.executionPointer + 1}: ${e.message}`);
+        L5.state.running = false;
+        return;
+      }
+
+
+      L5.state.executionPointer++;
+
+
+      if (L5.state.stepMode) {
+        log(`Step eseguito riga ${L5.state.executionPointer}`);
+        L5.state.running = false;
+      } else {
+        setTimeout(eseguiProssimaRiga, 0);
+      }
+    }
+
+
+    eseguiProssimaRiga();
+  }
+
+
+  // Funzione di esecuzione per singola riga di codice L5
+  function eseguiRigaL5(riga) {
+    // Parsing molto semplice per comandi base L5
+    if (riga.startsWith('mostra ')) {
+      const msg = riga.slice(6).trim();
+      log(`Output: ${msg.replace(/^"|"$/g, '')}`);
+    } else if (riga.startsWith('imposta ')) {
+      // Esempio: imposta x = 10
+      const m = riga.match(/^imposta\s+(\w+)\s*=\s*(.+)$/);
+      if (m) {
+        L5.state.context.variabili[m[1]] = evalEspressione(m[2]);
+        log(`Variabile ${m[1]} impostata a ${L5.state.context.variabili[m[1]]}`);
+      }
+    } else if (riga.startsWith('disegna_')) {
+      // Esempio: disegna_cerchio("rosso")
+      const m = riga.match(/^disegna_(\w+)\("?(.*?)"?\)$/);
+      if (m) {
+        disegnaFigura(m[1], m[2]);
+      }
+    } else if (riga === 'pulisci canvas') {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      L5.Scene.clear();
+      log('Canvas pulito');
+    } else {
+      log(`Comando non riconosciuto: ${riga}`);
+    }
+  }
+
+
+  // Valuta espressioni semplici (numeri, variabili, stringhe)
+  function evalEspressione(expr) {
+    expr = expr.trim();
+    if (/^\d+(\.\d+)?$/.test(expr)) return Number(expr);
+    if (/^".*"$/.test(expr)) return expr.slice(1, -1);
+    if (L5.state.context.variabili.hasOwnProperty(expr)) return L5.state.context.variabili[expr];
+    return expr; // fallback stringa o non valutabile
+  }
+
+
+  // Funzione disegna figura base
+  function disegnaFigura(tipo, colore) {
+    const col = colore || 'black';
+    if (tipo === 'cerchio') {
+      createCircle(150, 150, 50, { fill: col });
+      log(`Disegnato cerchio colore ${col}`);
+    } else if (tipo === 'quadrato') {
+      createRect(100, 100, 100, 100, { fill: col });
+      log(`Disegnato quadrato colore ${col}`);
+    } else if (tipo === 'linea') {
+      createLine(50, 50, 200, 200, { stroke: col });
+      log(`Disegnata linea colore ${col}`);
+    } else {
+      log(`Tipo figura non supportato: ${tipo}`);
+    }
+  }
+
+
+  // Funzione per eseguire frase in linguaggio naturale (LN)
+  window.executeNatural = function (frase) {
+    const normalized = normalizePhrase(frase);
+    const codice = window.traduciFrasePotente(normalized);
+    log(`Frase LN: "${frase}"`);
+    log(`Traduzione L5:\n${codice}`);
+    eseguiCodice(codice);
+  };
+
+
+  // Hook pulsanti esecuzione
+  document.getElementById('btnRun').onclick = () =&gt; {
+    if (L5.state.running) {
+      warn('Esecuzione già in corso');
+      return;
+    }
+    L5.state.stepMode = false;
+    eseguiCodice(editor.value);
+  };
+  document.getElementById('btnRunLN').onclick = () =&gt; {
+    if (L5.state.running) {
+      warn('Esecuzione già in corso');
+      return;
+    }
+    L5.state.stepMode = false;
+    const frase = editor.value.trim();
+    if (!frase) {
+      warn('Editor vuoto');
+      return;
+    }
+    executeNatural(frase);
+  };
+  document.getElementById('btnStep').onclick = () =&gt; {
+    if (L5.state.running) {
+      warn('Esecuzione già in corso');
+      return;
+    }
+    L5.state.stepMode = true;
+    if (L5.state.executionPointer &gt;= editor.value.split('\n').length) {
+      L5.state.executionPointer = 0; // reset
+    }
+    eseguiCodice(editor.value);
+  };
+  document.getElementById('btnStop').onclick = () =&gt; {
+    L5.state.running = false;
+    log('Esecuzione interrotta manualmente');
+  };
+  document.getElementById('btnClear').onclick = () =&gt; {
+    pulisciAll();
+  };
+
+
+})();
+</script>
+
+
+
+
+<script>
+(() =&gt; {
+  // Contesto per traduzione LN avanzata
+  const contestoL5 = {
+    funzioniDefinite: {},
+    ultimoComando: null,
+  };
+
+
+  // Funzione ricorsiva per tradurre frasi complesse LN in codice L5
+  function traduciFraseAvanzata(frase) {
+    frase = frase.trim();
+
+
+    // Cicli "ripeti N volte ..."
+    let match = frase.match(/^(ripeti|fai)\s+(\d+)\s+volte\s+(.*)$/i);
+    if (match) {
+      const n = parseInt(match[2], 10);
+      const cmd = traduciFraseAvanzata(match[3]);
+      return `ripeti ${n} volte\n  ${cmd}\nfine_ripeti`;
+    }
+
+
+    // Ciclo while "ripeti finché ..."
+    match = frase.match(/^ripeti finché\s+(.+)$/i);
+    if (match) {
+      const cond = match[1];
+      return `while ${cond} fai\n  // corpo da definire\nfine_while`;
+    }
+
+
+    // Condizionali con else
+    match = frase.match(/^se\s+(.+)\s+allora\s+(.+)\s+altrimenti\s+(.+)$/i);
+    if (match) {
+      const cond = match[1];
+      const seVero = traduciFraseAvanzata(match[2]);
+      const seFalso = traduciFraseAvanzata(match[3]);
+      return `se ${cond} allora\n  ${seVero}\naltrimenti\n  ${seFalso}\nfine_se`;
+    }
+
+
+    // Condizionale semplice
+    match = frase.match(/^se\s+(.+)\s+allora\s+(.+)$/i);
+    if (match) {
+      const cond = match[1];
+      const azione = traduciFraseAvanzata(match[2]);
+      return `se ${cond} allora\n  ${azione}\nfine_se`;
+    }
+
+
+    // Definizione funzione
+    match = frase.match(/^definisci funzione\s+(\w+)\s*\((.*?)\)$/i);
+    if (match) {
+      const nome = match[1];
+      const params = match[2].split(',').map(p =&gt; p.trim()).filter(p =&gt; p.length &gt; 0);
+      contestoL5.funzioniDefinite[nome] = { params, corpo: [] };
+      contestoL5.ultimoComando = { tipo: "definizioneFunzione", nome };
+      return `// Inizio definizione funzione ${nome}(${params.join(', ')})`;
+    }
+
+
+    if (/^fine funzione$/i.test(frase)) {
+      if (contestoL5.ultimoComando?.tipo === "definizioneFunzione") {
+        const nome = contestoL5.ultimoComando.nome;
+        contestoL5.ultimoComando = null;
+        return `// Fine definizione funzione ${nome}`;
+      }
+      return '// Errore: nessuna funzione in definizione';
+    }
+
+
+    // Comando base o fallback
+    return frase;
+  }
+
+
+  // Funzione principale per tradurre frase LN
+  window.traduciFrasePotente = function (frase) {
+    try {
+      return traduciFraseAvanzata(frase);
+    } catch (e) {
+      return `// Errore traduzione: ${e.message}`;
+    }
+  };
+
+
+})();
+</script>
+
+
+<script>
+(() => {
+  // Stato esecuzione avanzato
+  window.L5 = window.L5 || {};
+  L5.state = L5.state || {};
+  L5.state.executionPointer = 0;
+  L5.state.running = false;
+  L5.state.stepMode = false;
+  L5.state.breakpoints = new Set();
+
+
+  // Funzione per eseguire codice L5 riga per riga, con breakpoints e step mode
+  function eseguiCodiceAvanzato(codice) {
+    const righe = codice.split('\n').map(r => r.trim()).filter(r => r.length > 0);
+    L5.state.executionPointer = 0;
+    L5.state.running = true;
+
+
+    function eseguiProssimaRiga() {
+      if (!L5.state.running || L5.state.executionPointer >= righe.length) {
+        L5.state.running = false;
+        L5.log('Esecuzione terminata.');
+        return;
+      }
+
+
+      const riga = righe[L5.state.executionPointer];
+
+
+      if (L5.state.breakpoints.has(L5.state.executionPointer + 1) || riga.includes('@@breakpoint')) {
+        L5.log(`Breakpoint raggiunto a riga ${L5.state.executionPointer + 1}`);
+        L5.state.running = false;
+        return;
+      }
+
+
+      try {
+        eseguiRigaL5Avanzata(riga);
+      } catch (e) {
+        L5.error(`Errore a riga ${L5.state.executionPointer + 1}: ${e.message}`);
+        L5.state.running = false;
+        return;
+      }
+
+
+      L5.state.executionPointer++;
+
+
+      if (L5.state.stepMode) {
+        L5.log(`Step eseguito riga ${L5.state.executionPointer}`);
+        L5.state.running = false;
+      } else {
+        setTimeout(eseguiProssimaRiga, 50);
+      }
+    }
+
+
+    eseguiProssimaRiga();
+  }
+
+
+  // Funzione per eseguire singola riga di codice L5 (avanzata)
+  function eseguiRigaL5Avanzata(riga) {
+    // Estendi qui con tutti i comandi supportati
+    if (riga.startsWith('mostra ')) {
+      const msg = riga.slice(6).trim();
+      L5.log(`Output: ${msg.replace(/^"|"$/g, '')}`);
+    } else if (riga.startsWith('imposta ')) {
+      const m = riga.match(/^imposta\s+(\w+)\s*=\s*(.+)$/);
+      if (m) {
+        L5.state.context.variabili[m[1]] = evalEspressioneAvanzata(m[2]);
+        L5.log(`Variabile ${m[1]} impostata a ${L5.state.context.variabili[m[1]]}`);
+      }
+    } else if (riga.startsWith('disegna_')) {
+      const m = riga.match(/^disegna_(\w+)\("?(.*?)"?\)$/);
+      if (m) {
+        disegnaFiguraAvanzata(m[1], m[2]);
+      }
+    } else if (riga === 'pulisci canvas') {
+      L5.Scene.clear();
+      L5.log('Canvas pulito');
+    } else {
+      L5.warn(`Comando non riconosciuto: ${riga}`);
+    }
+  }
+
+
+  // Valutazione espressioni avanzata
+  function evalEspressioneAvanzata(expr) {
+    expr = expr.trim();
+    if (/^\d+(\.\d+)?$/.test(expr)) return Number(expr);
+    if (/^".*"$/.test(expr)) return expr.slice(1, -1);
+    if (L5.state.context.variabili && L5.state.context.variabili.hasOwnProperty(expr)) {
+      return L5.state.context.variabili[expr];
+    }
+    return expr; // fallback stringa o non valutabile
+  }
+
+
+  // Disegna figura avanzata
+  function disegnaFiguraAvanzata(tipo, colore) {
+    const col = colore || 'black';
+    if (tipo === 'cerchio') {
+      L5.createCircle(150, 150, 50, { fill: col });
+      L5.log(`Disegnato cerchio colore ${col}`);
+    } else if (tipo === 'quadrato') {
+      L5.createRect(100, 100, 100, 100, { fill: col });
+      L5.log(`Disegnato quadrato colore ${col}`);
+    } else if (tipo === 'linea') {
+      L5.createLine(50, 50, 200, 200, { stroke: col });
+      L5.log(`Disegnata linea colore ${col}`);
+    } else {
+      L5.warn(`Tipo figura non supportato: ${tipo}`);
+    }
+  }
+
+
+  // Esportiamo la funzione per uso esterno
+  window.L5.eseguiCodiceAvanzato = eseguiCodiceAvanzato;
+
+
+})();
+</script>
+
+
+<script>
+(() => {
+  window.L5 = window.L5 || {};
+  const contestoL5 = {
+    funzioniDefinite: {},
+    ultimoComando: null,
+  };
+
+
+  // Funzione ricorsiva per tradurre frasi LN in codice L5
+  function traduciFrasePotente(frase) {
+    frase = frase.trim();
+
+
+    // Ciclo ripeti N volte
+    let match = frase.match(/^(ripeti|fai)\s+(\d+)\s+volte\s+(.*)$/i);
+    if (match) {
+      const n = parseInt(match[2], 10);
+      const cmd = traduciFrasePotente(match[3]);
+      return `ripeti ${n} volte\n  ${cmd}\nfine_ripeti`;
+    }
+
+
+    // Ciclo while (ripeti finché)
+    match = frase.match(/^ripeti finché\s+(.+)$/i);
+    if (match) {
+      const cond = match[1];
+      return `while ${cond} fai\n  // corpo da definire\nfine_while`;
+    }
+
+
+    // Condizionale con else
+    match = frase.match(/^se\s+(.+)\s+allora\s+(.+)\s+altrimenti\s+(.+)$/i);
+    if (match) {
+      const cond = match[1];
+      const vero = traduciFrasePotente(match[2]);
+      const falso = traduciFrasePotente(match[3]);
+      return `se ${cond} allora\n  ${vero}\naltrimenti\n  ${falso}\nfine_se`;
+    }
+
+
+    // Condizionale semplice
+    match = frase.match(/^se\s+(.+)\s+allora\s+(.+)$/i);
+    if (match) {
+      const cond = match[1];
+      const azione = traduciFrasePotente(match[2]);
+      return `se ${cond} allora\n  ${azione}\nfine_se`;
+    }
+
+
+    // Definizione funzione
+    match = frase.match(/^definisci funzione\s+(\w+)\s*\((.*?)\)$/i);
+    if (match) {
+      const nome = match[1];
+      const params = match[2].split(',').map(p => p.trim()).filter(p => p.length > 0);
+      contestoL5.funzioniDefinite[nome] = { params, corpo: [] };
+      contestoL5.ultimoComando = { tipo: "definizioneFunzione", nome };
+      return `// Inizio definizione funzione ${nome}(${params.join(', ')})`;
+    }
+
+
+    if (/^fine funzione$/i.test(frase)) {
+      if (contestoL5.ultimoComando?.tipo === "definizioneFunzione") {
+        const nome = contestoL5.ultimoComando.nome;
+        contestoL5.ultimoComando = null;
+        return `// Fine definizione funzione ${nome}`;
+      }
+      return '// Errore: nessuna funzione in definizione';
+    }
+
+
+    // Altri comandi base o fallback (mostra, imposta, disegna)
+    if (/^(mostra|imposta|disegna|pulisci)/i.test(frase)) {
+      return frase.toLowerCase();
+    }
+
+
+    return `// Comando non riconosciuto: ${frase}`;
+  }
+
+
+  // Esporre la funzione per uso esterno
+  window.traduciFrasePotente = traduciFrasePotente;
+})();
+</script>
+
+
+<script>
+(() => {
+  window.L5 = window.L5 || {};
+  // Stato interno per esecuzione passo-passo e breakpoints
+  L5.state = L5.state || {
+    executionPointer: 0,
+    running: false,
+    stepMode: false,
+    breakpoints: new Set(),
+    context: { variabili: {}, funzioni: {}, classi: {}, istanze: {}, timers: {} },
+  };
+
+
+  // Funzione di log (usa console o la tua funzione di log personalizzata)
+  const log = window.L5.log || console.log;
+  const warn = window.L5.warn || console.warn;
+  const error = window.L5.error || console.error;
+
+
+  // Funzione principale per eseguire codice L5 riga per riga
+  function eseguiCodice(codice) {
+    const righe = codice.split('\n').map(r => r.trim()).filter(r => r.length > 0 && !r.startsWith('//'));
+    L5.state.executionPointer = 0;
+    L5.state.running = true;
+
+
+    function eseguiProssimaRiga() {
+      if (!L5.state.running || L5.state.executionPointer >= righe.length) {
+        L5.state.running = false;
+        log('Esecuzione terminata.');
+        return;
+      }
+
+
+      const riga = righe[L5.state.executionPointer];
+
+
+      if (L5.state.breakpoints.has(L5.state.executionPointer + 1) || riga.includes('@@breakpoint')) {
+        log(`Breakpoint raggiunto a riga ${L5.state.executionPointer + 1}`);
+        L5.state.running = false;
+        return;
+      }
+
+
+      try {
+        eseguiRigaL5(riga);
+      } catch (e) {
+        error(`Errore a riga ${L5.state.executionPointer + 1}: ${e.message}`);
+        L5.state.running = false;
+        return;
+      }
+
+
+      L5.state.executionPointer++;
+
+
+      if (L5.state.stepMode) {
+        log(`Step eseguito riga ${L5.state.executionPointer}`);
+        L5.state.running = false;
+      } else {
+        setTimeout(eseguiProssimaRiga, 0);
+      }
+    }
+
+
+    eseguiProssimaRiga();
+  }
+
+
+  // Funzione base per eseguire singola riga di codice L5
+  function eseguiRigaL5(riga) {
+    // Comandi base: mostra, imposta, disegna, pulisci canvas
+    if (riga.startsWith('mostra ')) {
+      const msg = riga.slice(6).trim().replace(/^"|"$/g, '');
+      log(`Output: ${msg}`);
+    } else if (riga.startsWith('imposta ')) {
+      const m = riga.match(/^imposta\s+(\w+)\s*=\s*(.+)$/);
+      if (m) {
+        L5.state.context.variabili[m[1]] = evalEspressione(m[2]);
+        log(`Variabile ${m[1]} impostata a ${L5.state.context.variabili[m[1]]}`);
+      }
+    } else if (riga.startsWith('disegna_')) {
+      const m = riga.match(/^disegna_(\w+)\("?(.*?)"?\)$/);
+      if (m) {
+        disegnaFigura(m[1], m[2]);
+      }
+    } else if (riga === 'pulisci canvas') {
+      if (window.L5.Scene && typeof L5.Scene.clear === 'function') {
+        L5.Scene.clear();
+      }
+      log('Canvas pulito');
+    } else {
+      log(`Comando non riconosciuto: ${riga}`);
+    }
+  }
+
+
+  // Semplice eval per espressioni numeriche, variabili, stringhe
+  function evalEspressione(expr) {
+    expr = expr.trim();
+    if (/^\d+(\.\d+)?$/.test(expr)) return Number(expr);
+    if (/^".*"$/.test(expr)) return expr.slice(1, -1);
+    if (L5.state.context.variabili.hasOwnProperty(expr)) return L5.state.context.variabili[expr];
+    return expr;
+  }
+
+
+  // Funzione base disegna figure (cerchio, quadrato, linea)
+  function disegnaFigura(tipo, colore) {
+    const col = colore || 'black';
+    if (tipo === 'cerchio') {
+      if (window.L5 && L5.createCircle) {
+        L5.createCircle(150, 150, 50, { fill: col });
+        log(`Disegnato cerchio colore ${col}`);
+      }
+    } else if (tipo === 'quadrato') {
+      if (window.L5 && L5.createRect) {
+        L5.createRect(100, 100, 100, 100, { fill: col });
+        log(`Disegnato quadrato colore ${col}`);
+      }
+    } else if (tipo === 'linea') {
+      if (window.L5 && L5.createLine) {
+        L5.createLine(50, 50, 200, 200, { stroke: col });
+        log(`Disegnata linea colore ${col}`);
+      }
+    } else {
+      log(`Tipo figura non supportato: ${tipo}`);
+    }
+  }
+
+
+  // Esportiamo funzioni globali per uso esterno
+  window.L5.eseguiCodice = eseguiCodice;
+  window.L5.eseguiRigaL5 = eseguiRigaL5;
+})();
+</script>
+
+
+<script>
+(() => {
+  window.L5 = window.L5 || {};
+  // Stato interno per esecuzione passo-passo e breakpoints
+  L5.state = L5.state || {
+    executionPointer: 0,
+    running: false,
+    stepMode: false,
+    breakpoints: new Set(),
+    context: { variabili: {}, funzioni: {}, classi: {}, istanze: {}, timers: {} },
+  };
+
+
+  // Funzioni di log
+  const log = window.L5.log || console.log;
+  const warn = window.L5.warn || console.warn;
+  const error = window.L5.error || console.error;
+
+
+  // Funzione principale per eseguire codice L5 riga per riga
+  function eseguiCodice(codice) {
+    const righe = codice.split('\n').map(r => r.trim()).filter(r => r.length > 0 && !r.startsWith('//'));
+    L5.state.executionPointer = 0;
+    L5.state.running = true;
+
+
+    function eseguiProssimaRiga() {
+      if (!L5.state.running || L5.state.executionPointer >= righe.length) {
+        L5.state.running = false;
+        log('Esecuzione terminata.');
+        return;
+      }
+
+
+      const riga = righe[L5.state.executionPointer];
+
+
+      if (L5.state.breakpoints.has(L5.state.executionPointer + 1) || riga.includes('@@breakpoint')) {
+        log(`Breakpoint raggiunto a riga ${L5.state.executionPointer + 1}`);
+        L5.state.running = false;
+        return;
+      }
+
+
+      try {
+        eseguiRigaL5(riga);
+      } catch (e) {
+        error(`Errore a riga ${L5.state.executionPointer + 1}: ${e.message}`);
+        L5.state.running = false;
+        return;
+      }
+
+
+      L5.state.executionPointer++;
+
+
+      if (L5.state.stepMode) {
+        log(`Step eseguito riga ${L5.state.executionPointer}`);
+        L5.state.running = false;
+      } else {
+        setTimeout(eseguiProssimaRiga, 0);
+      }
+    }
+
+
+    eseguiProssimaRiga();
+  }
+
+
+  // Funzione per eseguire singola riga di codice L5
+  function eseguiRigaL5(riga) {
+    if (riga.startsWith('mostra ')) {
+      const msg = riga.slice(6).trim().replace(/^"|"$/g, '');
+      log(`Output: ${msg}`);
+    } else if (riga.startsWith('imposta ')) {
+      const m = riga.match(/^imposta\s+(\w+)\s*=\s*(.+)$/);
+      if (m) {
+        L5.state.context.variabili[m[1]] = evalEspressione(m[2]);
+        log(`Variabile ${m[1]} impostata a ${L5.state.context.variabili[m[1]]}`);
+      }
+    } else if (riga.startsWith('disegna_')) {
+      const m = riga.match(/^disegna_(\w+)\("?(.*?)"?\)$/);
+      if (m) {
+        disegnaFigura(m[1], m[2]);
+      }
+    } else if (riga === 'pulisci canvas') {
+      if (window.L5.Scene && typeof L5.Scene.clear === 'function') {
+        L5.Scene.clear();
+      }
+      log('Canvas pulito');
+    } else {
+      log(`Comando non riconosciuto: ${riga}`);
+    }
+  }
+
+
+  // Semplice valutazione di espressioni
+  function evalEspressione(expr) {
+    expr = expr.trim();
+    if (/^\d+(\.\d+)?$/.test(expr)) return Number(expr);
+    if (/^".*"$/.test(expr)) return expr.slice(1, -1);
+    if (L5.state.context.variabili.hasOwnProperty(expr)) return L5.state.context.variabili[expr];
+    return expr;
+  }
+
+
+  // Funzione per disegnare figure base
+  function disegnaFigura(tipo, colore) {
+    const col = colore || 'black';
+    if (tipo === 'cerchio') {
+      if (window.L5 && L5.createCircle) {
+        L5.createCircle(150, 150, 50, { fill: col });
+        log(`Disegnato cerchio colore ${col}`);
+      }
+    } else if (tipo === 'quadrato') {
+      if (window.L5 && L5.createRect) {
+        L5.createRect(100, 100, 100, 100, { fill: col });
+        log(`Disegnato quadrato colore ${col}`);
+      }
+    } else if (tipo === 'linea') {
+      if (window.L5 && L5.createLine) {
+        L5.createLine(50, 50, 200, 200, { stroke: col });
+        log(`Disegnata linea colore ${col}`);
+      }
+    } else {
+      log(`Tipo figura non supportato: ${tipo}`);
+    }
+  }
+
+
+  // Esportazione funzioni globali
+  window.L5.eseguiCodice = eseguiCodice;
+  window.L5.eseguiRigaL5 = eseguiRigaL5;
+})();
+</script>
+
+
+<script>
+(() => {
+  // Contesto per traduzione frasi LN in codice L5
+  window.contestoL5 = window.contestoL5 || {
+    funzioniDefinite: {},
+    ultimoComando: null
+  };
+
+
+  // Funzione ricorsiva per tradurre frasi in linguaggio naturale avanzato
+  function traduciFraseAvanzata(frase) {
+    frase = frase.trim();
+
+
+    // Ciclo ripeti N volte ...
+    let match = frase.match(/^(ripeti|fai)\s+(\d+)\s+volte\s+(.*)$/i);
+    if (match) {
+      const n = parseInt(match[2], 10);
+      const cmd = traduciFraseAvanzata(match[3]);
+      return `ripeti ${n} volte\n  ${cmd}\nfine_ripeti`;
+    }
+
+
+    // Ciclo while "ripeti finché ..."
+    match = frase.match(/^ripeti finché\s+(.+)$/i);
+    if (match) {
+      const cond = match[1];
+      return `while ${cond} fai\n  // corpo da definire\nfine_while`;
+    }
+
+
+    // Condizionale con else
+    match = frase.match(/^se\s+(.+)\s+allora\s+(.+)\s+altrimenti\s+(.+)$/i);
+    if (match) {
+      const cond = match[1];
+      const vero = traduciFraseAvanzata(match[2]);
+      const falso = traduciFraseAvanzata(match[3]);
+      return `se ${cond} allora\n  ${vero}\naltrimenti\n  ${falso}\nfine_se`;
+    }
+
+
+    // Condizionale semplice
+    match = frase.match(/^se\s+(.+)\s+allora\s+(.+)$/i);
+    if (match) {
+      const cond = match[1];
+      const azione = traduciFraseAvanzata(match[2]);
+      return `se ${cond} allora\n  ${azione}\nfine_se`;
+    }
+
+
+    // Definizione funzione
+    match = frase.match(/^definisci funzione\s+(\w+)\s*\((.*?)\)$/i);
+    if (match) {
+      const nome = match[1];
+      const params = match[2].split(',').map(p => p.trim()).filter(p => p.length > 0);
+      window.contestoL5.funzioniDefinite[nome] = { params, corpo: [] };
+      window.contestoL5.ultimoComando = { tipo: "definizioneFunzione", nome };
+      return `// Inizio definizione funzione ${nome}(${params.join(', ')})`;
+    }
+
+
+    if (/^fine funzione$/i.test(frase)) {
+      if (window.contestoL5.ultimoComando?.tipo === "definizioneFunzione") {
+        const nome = window.contestoL5.ultimoComando.nome;
+        window.contestoL5.ultimoComando = null;
+        return `// Fine definizione funzione ${nome}`;
+      }
+      return '// Errore: nessuna funzione in definizione';
+    }
+
+
+    // Comando base (default)
+    return frase;
+  }
+
+
+  // Funzione pubblica per tradurre frase LN a L5
+  window.traduciFrasePotente = function(frase) {
+    return traduciFraseAvanzata(frase);
+  };
+})();
+</script>
+
+
+<script>
+(() => {
+  // Funzione di normalizzazione della frase LN
+  function normalizePhrase(frase) {
+    return frase.trim().toLowerCase();
+  }
+
+
+  // Funzione principale per eseguire codice da linguaggio naturale
+  window.executeNatural = function(frase) {
+    const normalized = normalizePhrase(frase);
+    const codiceL5 = window.traduciFrasePotente(normalized);
+    window.L5.log(`Frase LN: "${frase}"`);
+    window.L5.log(`Traduzione L5:\n${codiceL5}`);
+    window.L5.eseguiCodiceL5(codiceL5);
+  };
+})();
+</script>
+
+
+<script>
+(() => {
+  // Traduttore base da LN a L5 potenziato
+  window.traduciFrasePotente = function(frase) {
+    frase = frase.trim().toLowerCase();
+
+
+    // Semplice gestione comandi principali
+    if (frase.startsWith('mostra ')) {
+      const contenuto = frase.slice(6).trim();
+      return `mostra "${contenuto}"`;
+    }
+    if (frase.startsWith('disegna cerchio')) {
+      // Esempio: "disegna cerchio rosso"
+      const parti = frase.split(' ');
+      const colore = parti[2] || 'black';
+      return `disegna_cerchio("${colore}")`;
+    }
+    if (frase === 'pulisci canvas') {
+      return 'pulisci canvas';
+    }
+
+
+    // Comando non riconosciuto
+    return `// Comando non riconosciuto: ${frase}`;
+  };
+})();
+</script>
+
+
+<script>
+(() => {
+  // Stato interno e contesto del linguaggio L5
+  window.L5 = window.L5 || {};
+  L5.state = {
+    context: {
+      variabili: {},
+      classi: {},
+      istanze: {},
+      funzioni: {},
+      timers: {},
+    },
+    breakpoints: new Set(),
+    executionPointer: 0,
+    running: false,
+    stepMode: false,
+    lang: 'it',
+  };
+
+
+  // Funzione per pulire lo stato e il contesto
+  L5.resetState = function() {
+    L5.state.context = {
+      variabili: {},
+      classi: {},
+      istanze: {},
+      funzioni: {},
+      timers: {},
+    };
+    L5.state.breakpoints.clear();
+    L5.state.executionPointer = 0;
+    L5.state.running = false;
+    L5.state.stepMode = false;
+  };
+})();
+</script>
+
+
+<script>
+(() => {
+  // Funzione di logging semplice, usata internamente
+  function log(msg) {
+    if (window.L5 && window.L5.log) {
+      window.L5.log(msg);
+    } else {
+      console.log(msg);
+    }
+  }
+
+
+  // Funzione di warning
+  function warn(msg) {
+    if (window.L5 && window.L5.warn) {
+      window.L5.warn(msg);
+    } else {
+      console.warn(msg);
+    }
+  }
+
+
+  // Funzione di errore
+  function error(msg) {
+    if (window.L5 && window.L5.error) {
+      window.L5.error(msg);
+    } else {
+      console.error(msg);
+    }
+  }
+
+
+  // Funzione per valutare espressioni semplici: numeri, stringhe, variabili
+  function evalEspressione(expr) {
+    expr = expr.trim();
+    if (/^\d+(\.\d+)?$/.test(expr)) return Number(expr);
+    if (/^".*"$/.test(expr)) return expr.slice(1, -1);
+    if (L5.state.context.variabili.hasOwnProperty(expr)) return L5.state.context.variabili[expr];
+    return expr;
+  }
+
+
+  // Esportiamo funzioni per uso esterno
+  window.L5.evalEspressione = evalEspressione;
+  window.L5.log = log;
+  window.L5.warn = warn;
+  window.L5.error = error;
+})();
+</script>
+
+
+<script>
+(() => {
+  // Funzione base per eseguire codice L5 riga per riga, con gestione breakpoint e step mode
+  function eseguiCodice(codice) {
+    const righe = codice.split('\n').map(r => r.trim()).filter(r => r.length > 0);
+    L5.state.executionPointer = 0;
+    L5.state.running = true;
+
+
+    function eseguiProssimaRiga() {
+      if (!L5.state.running || L5.state.executionPointer >= righe.length) {
+        L5.state.running = false;
+        L5.log('Esecuzione terminata.');
+        return;
+      }
+
+
+      const riga = righe[L5.state.executionPointer];
+
+
+      if (riga.includes('@@breakpoint')) {
+        L5.log(`Breakpoint raggiunto a riga ${L5.state.executionPointer + 1}`);
+        L5.state.running = false;
+        return;
+      }
+
+
+      try {
+        eseguiRigaL5(riga);
+      } catch (e) {
+        L5.error(`Errore a riga ${L5.state.executionPointer + 1}: ${e.message}`);
+        L5.state.running = false;
+        return;
+      }
+
+
+      L5.state.executionPointer++;
+
+
+      if (L5.state.stepMode) {
+        L5.log(`Step eseguito riga ${L5.state.executionPointer}`);
+        L5.state.running = false;
+      } else {
+        setTimeout(eseguiProssimaRiga, 0);
+      }
+    }
+
+
+    eseguiProssimaRiga();
+  }
+
+
+  // Funzione di esecuzione per singola riga di codice L5
+  function eseguiRigaL5(riga) {
+    if (riga.startsWith('mostra ')) {
+      const msg = riga.slice(6).trim();
+      L5.log(`Output: ${msg.replace(/^"|"$/g, '')}`);
+    } else if (riga.startsWith('imposta ')) {
+      const m = riga.match(/^imposta\s+(\w+)\s*=\s*(.+)$/);
+      if (m) {
+        L5.state.context.variabili[m[1]] = evalEspressione(m[2]);
+        L5.log(`Variabile ${m[1]} impostata a ${L5.state.context.variabili[m[1]]}`);
+      }
+    } else if (riga.startsWith('disegna_')) {
+      const m = riga.match(/^disegna_(\w+)\("?(.*?)"?\)$/);
+      if (m) {
+        disegnaFigura(m[1], m[2]);
+      }
+    } else if (riga === 'pulisci canvas') {
+      L5.Scene.clear();
+      L5.log('Canvas pulito');
+    } else {
+      L5.log(`Comando non riconosciuto: ${riga}`);
+    }
+  }
+
+
+  // Funzione per disegnare figure base
+  function disegnaFigura(tipo, colore) {
+    const col = colore || 'black';
+    if (tipo === 'cerchio') {
+      L5.createCircle(150, 150, 50, { fill: col });
+      L5.log(`Disegnato cerchio colore ${col}`);
+    } else if (tipo === 'quadrato') {
+      L5.createRect(100, 100, 100, 100, { fill: col });
+      L5.log(`Disegnato quadrato colore ${col}`);
+    } else if (tipo === 'linea') {
+      L5.createLine(50, 50, 200, 200, { stroke: col });
+      L5.log(`Disegnata linea colore ${col}`);
+    } else {
+      L5.log(`Tipo figura non supportato: ${tipo}`);
+    }
+  }
+
+
+  window.L5.eseguiCodice = eseguiCodice;
+  window.L5.eseguiRigaL5 = eseguiRigaL5;
+  window.L5.disegnaFigura = disegnaFigura;
+})();
+</script>
+
+
+<script>
+(() => {
+  // Funzione per valutare espressioni semplici: numeri, stringhe, variabili
+  function evalEspressione(expr) {
+    expr = expr.trim();
+    if (/^\d+(\.\d+)?$/.test(expr)) return Number(expr);
+    if (/^".*"$/.test(expr)) return expr.slice(1, -1);
+    if (L5.state.context.variabili.hasOwnProperty(expr)) return L5.state.context.variabili[expr];
+    return expr; // fallback stringa o valore non valutabile
+  }
+
+
+  // Funzione per eseguire una frase in Linguaggio Naturale (LN)
+  window.executeNatural = function (frase) {
+    const normalized = frase.trim().toLowerCase();
+    const codice = window.traduciFrasePotente(normalized);
+    L5.log(`Frase LN: "${frase}"`);
+    L5.log(`Traduzione L5:\n${codice}`);
+    L5.eseguiCodice(codice);
+  };
+
+
+  // Hook pulsanti di esecuzione
+  document.getElementById('btnRun').onclick = () => {
+    if (L5.state.running) {
+      L5.warn('Esecuzione già in corso');
+      return;
+    }
+    L5.state.stepMode = false;
+    L5.eseguiCodice(document.getElementById('editor').value);
+  };
+
+
+  document.getElementById('btnRunLN').onclick = () => {
+    if (L5.state.running) {
+      L5.warn('Esecuzione già in corso');
+      return;
+    }
+    L5.state.stepMode = false;
+    const frase = document.getElementById('editor').value.trim();
+    if (!frase) {
+      L5.warn('Editor vuoto');
+      return;
+    }
+    window.executeNatural(frase);
+  };
+
+
+  document.getElementById('btnStep').onclick = () => {
+    if (L5.state.running) {
+      L5.warn('Esecuzione già in corso');
+      return;
+    }
+    L5.state.stepMode = true;
+    if (L5.state.executionPointer >= document.getElementById('editor').value.split('\n').length) {
+      L5.state.executionPointer = 0; // reset
+    }
+    L5.eseguiCodice(document.getElementById('editor').value);
+  };
+
+
+  document.getElementById('btnStop').onclick = () => {
+    L5.state.running = false;
+    L5.log('Esecuzione interrotta manualmente');
+  };
+
+
+  document.getElementById('btnClear').onclick = () => {
+    if (confirm('Vuoi davvero cancellare tutto?')) {
+      L5.pulisciAll();
+      document.getElementById('editor').value = '';
+    }
+  };
+})();
+</script>
+
+
+<script>
+(() => {
+  // Funzione per tradurre frasi LN avanzate in codice L5 ricorsivamente
+  function traduciFraseAvanzata(frase) {
+    frase = frase.trim();
+
+
+    // Cicli ripeti N volte
+    let match = frase.match(/^(ripeti|fai)\s+(\d+)\s+volte\s+(.*)$/i);
+    if (match) {
+      const n = parseInt(match[2], 10);
+      const cmd = traduciFraseAvanzata(match[3]);
+      return `ripeti ${n} volte\n  ${cmd}\nfine_ripeti`;
+    }
+
+
+    // Ciclo while
+    match = frase.match(/^ripeti finché\s+(.+)$/i);
+    if (match) {
+      const cond = match[1];
+      return `while ${cond} fai\n  // corpo da definire\nfine_while`;
+    }
+
+
+    // Condizionali con else
+    match = frase.match(/^se\s+(.+)\s+allora\s+(.+)\s+altrimenti\s+(.+)$/i);
+    if (match) {
+      const cond = match[1];
+      const severo = traduciFraseAvanzata(match[2]);
+      const seFalso = traduciFraseAvanzata(match[3]);
+      return `se ${cond} allora\n  ${severo}\naltrimenti\n  ${seFalso}\nfine_se`;
+    }
+
+
+    // Condizionale semplice
+    match = frase.match(/^se\s+(.+)\s+allora\s+(.+)$/i);
+    if (match) {
+      const cond = match[1];
+      const azione = traduciFraseAvanzata(match[2]);
+      return `se ${cond} allora\n  ${azione}\nfine_se`;
+    }
+
+
+    // Definizione funzione
+    match = frase.match(/^definisci funzione\s+(\w+)\s*\((.*?)\)$/i);
+    if (match) {
+      const nome = match[1];
+      const params = match[2].split(',').map(p => p.trim()).filter(p => p.length > 0);
+      L5.state.context.funzioni[nome] = { params, corpo: [] };
+      L5.state.ultimoComando = { tipo: "definizioneFunzione", nome };
+      return `// Inizio definizione funzione ${nome}(${params.join(', ')})`;
+    }
+
+
+    if (/^fine funzione$/i.test(frase)) {
+      if (L5.state.ultimoComando?.tipo === "definizioneFunzione") {
+        const nome = L5.state.ultimoComando.nome;
+        L5.state.ultimoComando = null;
+        return `// Fine definizione funzione ${nome}`;
+      }
+      return '// Errore: nessuna funzione in definizione';
+    }
+
+
+    // Default: ritorna la frase come commento (o codice diretto)
+    return frase;
+  }
+
+
+  // Esportiamo funzione globale per traduzione avanzata
+  window.traduciFraseAvanzata = traduciFraseAvanzata;
+})();
+</script>
+
+
+<!--BLOCCO JS: Esportazione funzioni globali per debug e uso esterno-->
+<script type="text/javascript">
+(() => {
+  // Esportiamo funzioni per debug e utilizzo esterno
+  window.L5 = window.L5 || {};
+  window.L5.log = log;
+  window.L5.warn = warn;
+  window.L5.error = error;
+  window.L5.debug = debug;
+  window.L5.eseguiCodiceL5 = eseguiCodiceL5;
+  window.L5.eseguiDaLN = eseguiDaLN;
+  window.L5.pulisciAll = pulisciAll;
+})();
+</script>
+
+
+<script type="text/javascript">
+// BLOCCO JS: Esportazione funzioni globali per debug e uso esterno
+(() => {
+  // Esportiamo funzioni per debug e uso esterno
+  window.L5 = window.L5 || {};
+  window.L5.log = log;
+  window.L5.warn = warn;
+  window.L5.error = error;
+  window.L5.debug = debug;
+  window.L5.eseguiCodiceL5 = eseguiCodiceL5;
+  window.L5.eseguiDaLN = eseguiDaLN;
+  window.L5.pulisciAll = pulisciAll;
+})();
+</script>
+
+
+<script type="text/javascript">
+// BLOCCO JS: Esportazione funzioni globali per debug e uso esterno
+(() => {
+  // Esportiamo funzioni per debug e uso esterno
+  window.L5 = window.L5 || {};
+  window.L5.log = log;
+  window.L5.warn = warn;
+  window.L5.error = error;
+  window.L5.debug = debug;
+  window.L5.eseguiCodiceL5 = eseguiCodiceL5;
+  window.L5.eseguiDaLN = eseguiDaLN;
+  window.L5.pulisciAll = pulisciAll;
+})();
+</script>
+
+
+<!--INIZIO SCRIPT POTENZIAMENTO L5 (VERSIONE NAMESPACE)-->
+<script type="text/javascript">
+window.L5 = (function() {
+    const L5 = {};
+
+
+    // ==================== BACKUP AUTOMATICO ====================
+    L5.autoBackup = function(editorInstance, interval = 300000) {
+        if (!editorInstance) return;
+        setInterval(() => {
+            const content = editorInstance.getValue();
+            try {
+                localStorage.setItem('L5_backup', content);
+                console.log('[L5] Backup automatico salvato.');
+            } catch (e) {
+                console.warn('[L5] Impossibile salvare backup:', e);
+            }
+        }, interval);
+    };
+
+
+    // ==================== LISTENER AVANZATI ====================
+    L5.attachAdvancedListeners = function(editorInstance, hooks = {}) {
+        if (!editorInstance) return;
+        editorInstance.on('change', (cm, change) => {
+            console.log('[L5] Modifica rilevata:', change);
+            if (hooks.onChange) hooks.onChange(change, cm);
+        });
+        editorInstance.on('cursorActivity', (cm) => {
+            if (hooks.onCursor) hooks.onCursor(cm.getCursor());
+        });
+    };
+
+
+    // ==================== CONSOLE INTERNA ====================
+    L5.initInternalConsole = function(containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return function () {};
+        container.innerHTML = '<div style="font-family: monospace; color: #e74c3c;"></div>';
+
+
+        return function log(message, type = 'log') {
+            const div = document.createElement('div');
+            div.textContent = `[${type.toUpperCase()}] ${message}`;
+            div.style.color = type === 'error' ? '#e74c3c' : '#2c3e50';
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        };
+    };
+
+
+    // ==================== AI / CODE ASSISTANT BASE ====================
+    L5.attachAIHelper = function(editorInstance, apiInterface, options = {}) {
+        if (!editorInstance || !apiInterface) return;
+        editorInstance.on('keyup', (cm, event) => {
+            if (options.triggerKeys && !options.triggerKeys.includes(event.key)) return;
+            const code = cm.getValue();
+            apiInterface.suggest(code).then(suggestions => {
+                if (options.onSuggestion) options.onSuggestion(suggestions, cm);
+            }).catch(err => {
+                console.error('[L5 AI]', err);
+            });
+        });
+    };
+
+
+    // ==================== REFACTORING SEMPLICE ====================
+    L5.simpleRefactor = function(editorInstance, refactorFn) {
+        if (!editorInstance || typeof refactorFn !== 'function') return;
+        const code = editorInstance.getValue();
+        const newCode = refactorFn(code);
+        editorInstance.setValue(newCode);
+        console.log('[L5] Refactoring applicato.');
+    };
+
+
+    // ==================== UTILITY ====================
+    L5.debounce = function(fn, delay = 200) {
+        let timer;
+        return function (...args) {
+            clearTimeout(timer);
+            timer = setTimeout(() => fn.apply(this, args), delay);
+        };
+    };
+
+
+    L5.throttle = function(fn, limit = 100) {
+        let lastCall = 0;
+        return function (...args) {
+            const now = Date.now();
+            if (now - lastCall >= limit) {
+                lastCall = now;
+                fn.apply(this, args);
+            }
+        };
+    };
+
+
+    // ==================== INIZIALIZZAZIONE COMPLETA ====================
+    L5.initEnhancedEditor = function(editorInstance, config = {}) {
+        if (!editorInstance) return;
+        L5.autoBackup(editorInstance, config.backupInterval || 300000);
+        L5.attachAdvancedListeners(editorInstance, config.hooks || {});
+        if (config.consoleId) {
+            const logFn = L5.initInternalConsole(config.consoleId);
+            editorInstance.log = logFn;
+        }
+        if (config.aiInterface) {
+            L5.attachAIHelper(editorInstance, config.aiInterface, config.aiOptions || {});
+        }
+        console.log('[L5] Editor potenziato inizializzato.');
+    };
+
+
+    return L5;
+})();
+</script>
+<!--FINE SCRIPT POTENZIAMENTO L5-->
+
+
+<!--INIZIO SCRIPT POTENZIAMENTO AVANZATO L5-->
+<script type="text/javascript">
+(function(L5) {
+
+
+    // ==================== SNIPPET RAPIDI ====================
+    L5.insertSnippet = function(editorInstance, snippetText) {
+        if (!editorInstance || !snippetText) return;
+        const doc = editorInstance.getDoc();
+        const cursor = doc.getCursor();
+        doc.replaceRange(snippetText, cursor);
+        console.log('[L5] Snippet inserito.');
+    };
+
+
+    // ==================== BOX COLLAPSIBILI ====================
+    L5.createCollapsibleBox = function(containerId, title, contentHTML) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+
+        const box = document.createElement('div');
+        box.style.border = '1px solid #2980b9';
+        box.style.borderRadius = '5px';
+        box.style.margin = '5px 0';
+        box.style.backgroundColor = '#f4f6f7';
+
+
+        const header = document.createElement('div');
+        header.textContent = title;
+        header.style.cursor = 'pointer';
+        header.style.padding = '5px 10px';
+        header.style.fontWeight = 'bold';
+        header.style.color = '#2c3e50';
+        box.appendChild(header);
+
+
+        const content = document.createElement('div');
+        content.innerHTML = contentHTML;
+        content.style.display = 'none';
+        content.style.padding = '5px 10px';
+        box.appendChild(content);
+
+
+        header.onclick = () => {
+            content.style.display = content.style.display === 'none' ? 'block' : 'none';
+        };
+
+
+        container.appendChild(box);
+    };
+
+
+    // ==================== TOOLTIP PER FUNZIONI ====================
+    L5.addTooltip = function(elementId, text) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        el.style.position = 'relative';
+
+
+        const tooltip = document.createElement('span');
+        tooltip.textContent = text;
+        tooltip.style.visibility = 'hidden';
+        tooltip.style.backgroundColor = '#2c3e50';
+        tooltip.style.color = '#fff';
+        tooltip.style.textAlign = 'center';
+        tooltip.style.borderRadius = '4px';
+        tooltip.style.padding = '2px 6px';
+        tooltip.style.position = 'absolute';
+        tooltip.style.zIndex = '1000';
+        tooltip.style.top = '-25px';
+        tooltip.style.left = '50%';
+        tooltip.style.transform = 'translateX(-50%)';
+        tooltip.style.fontSize = '12px';
+
+
+        el.appendChild(tooltip);
+
+
+        el.onmouseenter = () => { tooltip.style.visibility = 'visible'; };
+        el.onmouseleave = () => { tooltip.style.visibility = 'hidden'; };
+    };
+
+
+    console.log('[L5] Funzionalità avanzate aggiunte: snippet, collapsibili, tooltip.');
+
+
+})(window.L5);
+</script>
+<!--FINE SCRIPT POTENZIAMENTO AVANZATO L5-->
+
+
+
+
+<!--INIZIO SCRIPT POTENZIAMENTO L5: evidenziazione, mini-toolbar, AI inline-->
+<script type="text/javascript">
+(function(L5){
+  // Garantisce il namespace
+  if (!window.L5) window.L5 = {};
+  L5 = window.L5;
+
+
+  // =========================
+  // 1) EVIDENZIAZIONE SINTASSI MULTI-LINGUAGGIO
+  // =========================
+  // Uso previsto:
+  // - Se usi un editor (es. CodeMirror/Monaco): L5.setEditorLanguage(editorInstance, 'javascript')
+  // - Per blocchi statici nel post: <pre><code data-lang="js">...</code></pre>  -> L5.highlightBlocks()
+  (function(){
+    // Mappa lingue -> "mode" (se il tuo editor li supporta) + regex per fallback leggero
+    var LANG_ALIASES = {
+      javascript: ['js', 'javascript', 'jsx', 'ts', 'tsx'],
+      python:     ['py', 'python'],
+      html:       ['html', 'xml'],
+      css:        ['css'],
+      bash:       ['bash', 'sh', 'shell'],
+      sql:        ['sql'],
+      json:       ['json']
+    };
+
+
+    function aliasOf(lang){
+      lang = (lang||'').toLowerCase();
+      for (var k in LANG_ALIASES){
+        if (LANG_ALIASES[k].indexOf(lang) >= 0 || k === lang) return k;
+      }
+      return 'javascript';
+    }
+
+
+    // --- Editor integrato (CodeMirror/Monaco): imposta lingua se disponibile ---
+    L5.setEditorLanguage = function(editorInstance, lang){
+      if (!editorInstance) return;
+      var canonical = aliasOf(lang);
+      try {
+        // CodeMirror
+        if (typeof editorInstance.setOption === 'function'){
+          var modeMap = {
+            javascript: 'javascript',
+            python: 'python',
+            html: 'htmlmixed',
+            css: 'css',
+            bash: 'shell',
+            sql: 'sql',
+            json: 'application/json'
+          };
+          editorInstance.setOption('mode', modeMap[canonical] || 'javascript');
+          console.log('[L5] CM mode:', modeMap[canonical] || 'javascript');
+          return;
+        }
+        // Monaco
+        if (editorInstance.getModel && window.monaco){
+          var langMap = {
+            javascript: 'javascript',
+            python: 'python',
+            html: 'html',
+            css: 'css',
+            bash: 'shell',
+            sql: 'sql',
+            json: 'json'
+          };
+          window.monaco.editor.setModelLanguage(editorInstance.getModel(), langMap[canonical] || 'javascript');
+          console.log('[L5] Monaco lang:', langMap[canonical] || 'javascript');
+          return;
+        }
+      } catch(e){
+        console.warn('[L5] setEditorLanguage fallback:', e);
+      }
+    };
+
+
+    // --- Evidenziazione leggera per blocchi <pre><code data-lang="..."> ---
+    function escapeHTML(s){
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+
+    function highlightLight(code, lang){
+      var src = escapeHTML(code);
+      var l = aliasOf(lang);
+
+
+      // Regole basilari per vari linguaggi (senza dipendenze esterne)
+      // Stili inline per compatibilità Blogger
+      var kwJS = /\b(await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|export|extends|false|finally|for|function|if|import|in|instanceof|let|new|null|return|super|switch|this|throw|true|try|typeof|var|void|while|with|yield)\b/g;
+      var kwPY = /\b(and|as|assert|async|await|break|class|continue|def|del|elif|else|except|False|finally|for|from|global|if|import|in|is|lambda|None|nonlocal|not|or|pass|raise|return|True|try|while|with|yield)\b/g;
+      var kwSQL= /\b(SELECT|FROM|WHERE|JOIN|LEFT|RIGHT|INNER|OUTER|ON|GROUP|BY|ORDER|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|PRIMARY|KEY|FOREIGN|NOT|NULL|AND|OR|AS|HAVING|LIMIT)\b/gi;
+
+
+      // Commenti/stringhe (generico)
+      src = src
+        // stringhe
+        .replace(/("[^"\n]*"|'[^'\n]*')/g, '<span style="color:#D14;">$1</span>')
+        // commenti JS/CSS/C: /* ... */
+        .replace(/\/\*[\s\S]*?\*\//g, '<span style="color:#999;">$&</span>')
+        // commenti //...
+        .replace(/(^|\s)(\/\/[^\n]*)/g, '$1<span style="color:#999;">$2</span>')
+        // commenti #...
+        .replace(/(^|\s)(#[^\n]*)/g, '$1<span style="color:#999;">$2</span>');
+
+
+      if (l === 'javascript' || l === 'json'){
+        src = src.replace(kwJS, '<span style="color:#07a;">$1</span>');
+        // numeri
+        src = src.replace(/\b(\d+(\.\d+)?)\b/g, '<span style="color:#099;">$1</span>');
+      } else if (l === 'python'){
+        src = src.replace(kwPY, '<span style="color:#07a;">$1</span>')
+                 .replace(/\b(\d+(\.\d+)?)\b/g, '<span style="color:#099;">$1</span>');
+      } else if (l === 'sql'){
+        src = src.replace(kwSQL, '<span style="color:#07a;">$1</span>')
+                 .replace(/\b(\d+(\.\d+)?)\b/g, '<span style="color:#099;">$1</span>');
+      } else if (l === 'css'){
+        // proprietà: valore;
+        src = src
+          .replace(/([a-z-]+)\s*:/gi, '<span style="color:#07a;">$1</span>:')
+          .replace(/:\s*([^;]+);/g, ': <span style="color:#099;">$1</span>;');
+      } else if (l === 'html'){
+        // tag
+        src = src
+          .replace(/(&lt;\/?)([\w-]+)([^&]*?)(\/?&gt;)/g, function(_, a, tag, attrs, b){
+            return a + '<span style="color:#07a;">' + tag + '</span>' + attrs + b;
+          });
+      } else if (l === 'bash'){
+        // comandi + opzioni
+        src = src
+          .replace(/(^|\n)(\$ )(.+)/g, '$1<span style="color:#999;">$2</span>$3')
+          .replace(/\s(-{1,2}[a-z0-9-]+)/g, ' <span style="color:#07a;">$1</span>');
+      }
+
+
+      return src;
+    }
+
+
+    L5.highlightBlocks = function(selector){
+      selector = selector || 'pre code';
+      var nodes = document.querySelectorAll(selector);
+      for (var i=0;i<nodes.length;i++){
+        var n = nodes[i];
+        var lang = n.getAttribute('data-lang') || n.getAttribute('lang') || 'javascript';
+        var raw = n.textContent || '';
+        n.innerHTML = highlightLight(raw, lang);
+        n.style.background = '#f8f8f8';
+        n.style.display = 'block';
+        n.style.padding = '12px';
+        n.style.borderRadius = '8px';
+        n.style.overflowX = 'auto';
+        n.style.border = '1px solid #eee';
+      }
+      console.log('[L5] Evidenziazione leggera applicata a', nodes.length, 'blocchi.');
+    };
+  })();
+
+
+  // =========================
+  // 2) MINI-TOOLBAR per Snippet & AI
+  // =========================
+  // Crea una toolbar leggera, ancorata a un container esistente
+  // Uso:
+  // L5.createMiniToolbar({
+  //   containerId: 'toolbarMount',
+  //   editorInstance,
+  //   snippets: [{label:'Console log', content:'console.log(\"Hello\");'}],
+  //   onAISuggest: () => {/* chiama la tua AI e inserisci suggerimenti */}
+  // });
+  (function(){
+    L5.createMiniToolbar = function(opts){
+      opts = opts || {};
+      var root = document.getElementById(opts.containerId);
+      if (!root) { console.warn('[L5] Toolbar: container non trovato'); return; }
+      var editorInstance = opts.editorInstance;
+
+
+      // stile minimo inline per Blogger
+      var bar = document.createElement('div');
+      bar.style.display = 'flex';
+      bar.style.flexWrap = 'wrap';
+      bar.style.gap = '8px';
+      bar.style.alignItems = 'center';
+      bar.style.border = '1px solid #ddd';
+      bar.style.borderRadius = '10px';
+      bar.style.padding = '8px';
+      bar.style.background = '#ffffff';
+      bar.style.boxShadow = '0 2px 8px rgba(0,0,0,.06)';
+
+
+      function btn(label, onClick){
+        var b = document.createElement('button');
+        b.textContent = label;
+        b.type = 'button';
+        b.style.padding = '6px 10px';
+        b.style.border = '1px solid #ccc';
+        b.style.borderRadius = '8px';
+        b.style.cursor = 'pointer';
+        b.style.background = '#f7f7f7';
+        b.onclick = onClick;
+        b.onkeydown = function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); onClick(); } };
+        return b;
+      }
+
+
+      // Dropdown snippet
+      var sel = document.createElement('select');
+      sel.style.padding = '6px';
+      sel.style.border = '1px solid #ccc';
+      sel.style.borderRadius = '8px';
+      var defaultOpt = document.createElement('option');
+      defaultOpt.value = '';
+      defaultOpt.textContent = 'Snippet…';
+      sel.appendChild(defaultOpt);
+
+
+      var snippets = opts.snippets || [
+        {label:'Console log', content:'console.log("Hello L5");'},
+        {label:'Funzione JS', content:'function demo(){\n  // TODO\n}\n'},
+        {label:'Fetch base', content:'fetch("/api").then(r=>r.json()).then(console.log);'}
+      ];
+      for (var i=0;i<snippets.length;i++){
+        var op = document.createElement('option');
+        op.value = String(i);
+        op.textContent = snippets[i].label;
+        sel.appendChild(op);
+      }
+
+
+      sel.onchange = function(){
+        var idx = parseInt(sel.value, 10);
+        if (!isNaN(idx) && snippets[idx] && editorInstance && L5.insertSnippet){
+          L5.insertSnippet(editorInstance, snippets[idx].content);
+          sel.value = '';
+        }
+      };
+
+
+      // Pulsanti
+      var aiBtn = btn('AI: Suggerisci', function(){
+        if (typeof opts.onAISuggest === 'function'){
+          opts.onAISuggest(editorInstance);
+        } else {
+          console.warn('[L5] onAISuggest non definito.');
+        }
+      });
+
+
+      var formatBtn = btn('Formatta', function(){
+        if (!editorInstance){ return; }
+        var code = editorInstance.getValue ? editorInstance.getValue() : '';
+        // formatter super-minimo: trim + normalizza linee vuote
+        code = String(code).replace(/[ \t]+$/gm,'').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+        if (editorInstance.setValue) editorInstance.setValue(code);
+      });
+
+
+      bar.appendChild(sel);
+      bar.appendChild(aiBtn);
+      bar.appendChild(formatBtn);
+      root.appendChild(bar);
+
+
+      console.log('[L5] Mini-toolbar pronta.');
+      return bar;
+    };
+  })();
+
+
+  // =========================
+  // 3) AUTOCOMPLETE AVANZATO CON AI INLINE (ghost text + popup)
+  // =========================
+  // Richiede un editor con API base: getValue(), getDoc()/replaceRange() o setValue(), on('keydown'|'keyup')
+  // API prevista dell'AI: aiInterface.suggest(code, cursor) => Promise<string[]>
+  (function(){
+    function createPopup(){
+      var pop = document.createElement('div');
+      pop.style.position = 'absolute';
+      pop.style.zIndex = '99999';
+      pop.style.background = '#fff';
+      pop.style.border = '1px solid #ddd';
+      pop.style.borderRadius = '8px';
+      pop.style.boxShadow = '0 6px 16px rgba(0,0,0,.12)';
+      pop.style.fontFamily = 'monospace';
+      pop.style.fontSize = '12px';
+      pop.style.maxHeight = '240px';
+      pop.style.overflowY = 'auto';
+      pop.style.minWidth = '200px';
+      pop.style.padding = '6px';
+      pop.style.display = 'none';
+      document.body.appendChild(pop);
+      return pop;
+    }
+
+
+    function positionPopup(pop, anchorEl){
+      if (!anchorEl) return;
+      var r = anchorEl.getBoundingClientRect();
+      pop.style.left = (window.scrollX + r.left) + 'px';
+      pop.style.top = (window.scrollY + r.bottom + 6) + 'px';
+    }
+
+
+    function createGhost(container){
+      var g = document.createElement('div');
+      g.style.position = 'absolute';
+      g.style.pointerEvents = 'none';
+      g.style.opacity = '0.35';
+      g.style.color = '#999';
+      g.style.fontFamily = 'monospace';
+      g.style.fontSize = '12px';
+      g.style.whiteSpace = 'pre';
+      g.style.display = 'none';
+      container.appendChild(g);
+      return g;
+    }
+
+
+    // Trova un elemento cursore/ancora (best effort per CodeMirror)
+    function findCursorAnchor(){
+      var cmCursors = document.getElementsByClassName('CodeMirror-cursor');
+      if (cmCursors && cmCursors[0]){
+        return cmCursors[0];
+      }
+      return null;
+    }
+
+
+    L5.attachAIInlineAutocomplete = function(editorInstance, aiInterface, opts){
+      opts = opts || {};
+      if (!editorInstance || !aiInterface || typeof aiInterface.suggest !== 'function'){
+        console.warn('[L5] AI inline: parametri mancanti');
+        return;
+      }
+
+
+      var debounceDelay = opts.debounce || 200;
+      var triggerKeys = opts.triggerKeys || ['.', '(', ',', ' '];
+      var popup = createPopup();
+      var ghost = createGhost(document.body);
+
+
+      function hideAll(){
+        popup.style.display = 'none';
+        ghost.style.display = 'none';
+      }
+
+
+      function setGhost(text){
+        if (!text){ ghost.style.display = 'none'; return; }
+        // Posiziona ghost vicino al cursore (best effort)
+        var anchor = findCursorAnchor();
+        if (!anchor){ ghost.style.display = 'none'; return; }
+        ghost.textContent = text;
+        ghost.style.display = 'block';
+        var r = anchor.getBoundingClientRect();
+        ghost.style.left = (window.scrollX + r.left + 1) + 'px';
+        ghost.style.top  = (window.scrollY + r.top  - 2) + 'px';
+      }
+
+
+      function fillSuggestion(s){
+        try{
+          if (editorInstance.replaceRange){
+            var doc = editorInstance.getDoc();
+            var cur = doc.getCursor();
+            doc.replaceRange(s, cur);
+          } else if (editorInstance.setValue){
+            var v = editorInstance.getValue();
+            editorInstance.setValue(v + s);
+          }
+          hideAll();
+        }catch(e){ console.warn('[L5] fillSuggestion:', e); }
+      }
+
+
+      function renderPopup(suggestions){
+        popup.innerHTML = '';
+        if (!suggestions || !suggestions.length){ popup.style.display='none'; setGhost(''); return; }
+        for (var i=0;i<suggestions.length;i++){
+          (function(s){
+            var item = document.createElement('div');
+            item.textContent = s;
+            item.style.padding = '4px 6px';
+            item.style.borderRadius = '6px';
+            item.style.cursor = 'pointer';
+            item.onmouseenter = function(){ item.style.background = '#f3f4f6'; };
+            item.onmouseleave = function(){ item.style.background = 'transparent'; };
+            item.onclick = function(){ fillSuggestion(s); };
+            popup.appendChild(item);
+          })(suggestions[i]);
+        }
+        var anchor = findCursorAnchor();
+        if (anchor){
+          positionPopup(popup, anchor);
+          popup.style.display = 'block';
+          setGhost(String(suggestions[0] || ''));
+        }
+      }
+
+
+      var askAI = L5.debounce(function(){
+        try{
+          var code = editorInstance.getValue ? editorInstance.getValue() : '';
+          var cursor = (function(){
+            try{
+              if (editorInstance.getDoc){ return editorInstance.getDoc().getCursor(); }
+              return null;
+            }catch(_){ return null; }
+          })();
+          aiInterface.suggest(code, cursor).then(function(suggestions){
+            renderPopup(suggestions || []);
+          }).catch(function(e){
+            console.warn('[L5] AI suggest error:', e);
+            hideAll();
+          });
+        }catch(e){
+          console.warn('[L5] askAI:', e);
+          hideAll();
+        }
+      }, debounceDelay);
+
+
+      // Hook eventi (best effort per CodeMirror)
+      try{
+        if (typeof editorInstance.on === 'function'){
+          editorInstance.on('keyup', function(_cm, e){
+            if (!e || triggerKeys.indexOf(e.key) === -1) return;
+            askAI();
+          });
+          editorInstance.on('keydown', function(_cm, e){
+            // TAB accetta ghost/prima voce
+            if (e.key === 'Tab' && popup.style.display === 'block'){
+              e.preventDefault();
+              var first = popup.firstChild;
+              if (first && first.textContent){ fillSuggestion(first.textContent); }
+            }
+            if (e.key === 'Escape'){ hideAll(); }
+          });
+          editorInstance.on('blur', hideAll);
+        } else {
+          // Fallback: ascolta tasti sul documento
+          document.addEventListener('keyup', function(e){
+            if (!e || triggerKeys.indexOf(e.key) === -1) return;
+            askAI();
+          });
+          document.addEventListener('keydown', function(e){
+            if (e.key === 'Escape') hideAll();
+          });
+        }
+      }catch(e){
+        console.warn('[L5] attachAIInlineAutocomplete events:', e);
+      }
+
+
+      console.log('[L5] Autocomplete AI inline attivato.');
+      return {
+        dispose: function(){
+          try{ document.body.removeChild(popup); }catch(_){}
+          try{ document.body.removeChild(ghost); }catch(_){}
+        }
+      };
+    };
+  })();
+
+
+  console.log('[L5] Aggiunti: evidenziazione multi-lang, mini-toolbar, AI inline.');
+})(window.L5 || {});
+</script>
+<!--FINE SCRIPT POTENZIAMENTO L5: evidenziazione, mini-toolbar, AI inline-->
